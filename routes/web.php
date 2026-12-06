@@ -90,6 +90,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/siswa/karya/{project}', [ProjectController::class, 'destroy']);
     Route::get('/siswa/upload', [ProjectController::class, 'upload']);
     Route::post('/siswa/upload', [ProjectController::class, 'store']);
+    Route::get('/siswa/hak-cipta', [ProjectController::class, 'hakCipta'])->name('siswa.hak-cipta');
     Route::get('/siswa/profil', [ProfilController::class, 'index'])->name('siswa.profil');
     Route::get('/siswa/profil/edit', [ProfilController::class, 'edit'])->name('siswa.profil.edit');
     Route::put('/siswa/profil', [ProfilController::class, 'update'])->name('siswa.profil.update');

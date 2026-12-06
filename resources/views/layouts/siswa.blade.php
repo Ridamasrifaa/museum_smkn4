@@ -68,6 +68,12 @@
                 'active' => request()->is('siswa/upload*'),
                 'icon'   => '<path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.293a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />',
             ],
+            [
+                'label'  => 'Hak Cipta & Hukum',
+                'url'    => route('siswa.hak-cipta'),
+                'active' => request()->is('siswa/hak-cipta*'),
+                'icon'   => '<path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V6.414A2 2 0 0016.414 5L14 2.586A2 2 0 0012.586 2H6zm1 5a1 1 0 011-1h4a1 1 0 110 2H8a1 1 0 01-1-1zm0 3a1 1 0 011-1h6a1 1 0 110 2H8a1 1 0 01-1-1zm0 3a1 1 0 011-1h6a1 1 0 110 2H8a1 1 0 01-1-1z" clip-rule="evenodd" />',
+            ],
         ];
 
         // Class menu sidebar (desktop): aktif vs tidak aktif

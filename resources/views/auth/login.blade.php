@@ -17,7 +17,7 @@
         <div class="login-left dark:bg-gray-900">
           <div class="login-logo">
             <div class="login-logo-circle">K</div>
-            <div class="login-logo-text dark:text-white">Karya PPLG</div>
+            <div class="login-logo-text dark:text-white">Museum Karya</div>
           </div>
           <h1 class="login-title dark:text-white">Selamat Datang</h1>
           <p class="login-subtitle dark:text-gray-400">Masuk untuk melanjutkan ke dashboard Anda</p>

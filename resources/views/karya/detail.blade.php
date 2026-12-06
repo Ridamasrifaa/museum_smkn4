@@ -237,22 +237,30 @@
 
     // ===== Modal =====
     function openCommentModal() {
+        if (!modal) return;
         modal.classList.add('open');
         document.body.classList.add('overflow-hidden');
         setTimeout(() => input && input.focus(), 350);
     }
     function closeCommentModal() {
+        if (!modal) return;
         modal.classList.remove('open');
         document.body.classList.remove('overflow-hidden');
     }
-    modal.addEventListener('click', e => { if (e.target === modal) closeCommentModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCommentModal(); });
+    if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeCommentModal(); });
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        // Modal edit/hapus punya Esc sendiri, jangan ikut menutup modal komentar
+        if (document.getElementById('edit-comment-modal'))   return hideEditCommentModal();
+        if (document.getElementById('delete-comment-modal')) return hideDeleteCommentModal();
+        closeCommentModal();
+    });
 
     // Buka otomatis kalau URL berakhiran #komentar (mis. dari halaman profil / setelah login)
     if (location.hash === '#komentar') openCommentModal();
 
     // ===== Balas & lihat balasan (event delegation) =====
-    container.addEventListener('click', e => {
+    if (container) container.addEventListener('click', e => {
         const replyBtn = e.target.closest('[data-reply]');
         if (replyBtn) return setReplyTo(replyBtn.dataset.id, replyBtn.dataset.name);
 
@@ -367,12 +375,70 @@
         });
     }
 
-    // ===== Edit / Hapus komentar =====
-    async function editComment(id, btn) {
-        const bodyEl = btn.closest('.flex-1').querySelector('p.text-xs.font-bold');
-        const oldText = bodyEl ? bodyEl.textContent.trim() : '';
-        const newText = prompt('Edit komentar:', oldText);
-        if (newText === null || newText.trim() === '' || newText === oldText) return;
+    // ===== Modal Edit Komentar =====
+    function showEditCommentModal(id, btn) {
+        const holder   = btn ? btn.closest('.flex-1') : null;
+        const bodyEl   = holder ? holder.querySelector('p.text-xs.font-bold') : null;
+        const oldText  = bodyEl ? bodyEl.textContent.trim() : '';
+        const host     = document.createElement('div');
+        host.innerHTML = `
+            <div id="edit-comment-modal" class="fixed inset-0 z-[60] bg-slate-900/80 backdrop-blur-xl flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+                <div class="bg-white dark:bg-zinc-900 rounded-3xl sm:rounded-3xl w-full max-w-lg p-6 shadow-2xl shadow-[8px_8px_0px_0px_#18181b] dark:shadow-[8px_8px_0px_0px_#f4f4f5] border-4 border-zinc-900 dark:border-zinc-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-black text-base">Edit Komentar</h3>
+                        <button type="button" data-edit="cancel"
+                                class="text-zinc-500 hover:text-zinc-400 focus:outline-none cursor-pointer">
+                            ✕
+                        </button>
+                    </div>
+                    <p class="text-xs font-bold text-zinc-600 mb-3">Komentar saat ini:</p>
+                    <textarea id="edit-comment-text" maxlength="500"
+                              class="w-full px-4 py-2.5 rounded-xl border-2 border-zinc-900 dark:border-zinc-100 bg-zinc-50 dark:bg-zinc-800 resize-none focus:outline-none focus:bg-yellow-50 dark:focus:bg-zinc-700 min-h-[80px]"></textarea>
+                    <div class="flex justify-end gap-3 mt-6">
+                        <button type="button" data-edit="cancel"
+                                class="px-5 py-2.5 bg-zinc-100 text-zinc-900 text-xs font-black rounded-xl border-2 border-zinc-900 hover:bg-zinc-200 transition cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="button" data-edit="save"
+                                class="nb-btn px-5 py-2.5 bg-yellow-300 text-zinc-900 text-xs font-black rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] shrink-0 cursor-pointer disabled:opacity-60">
+                            Simpan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        const modalEl = host.firstElementChild;
+        document.body.appendChild(modalEl);
+        document.body.style.overflow = 'hidden';
+
+        // Isi textarea lewat JS (aman dari escaping & karakter khusus)
+        const ta = modalEl.querySelector('#edit-comment-text');
+        if (ta) ta.value = oldText;
+
+        modalEl.querySelectorAll('[data-edit="cancel"]').forEach(el => el.addEventListener('click', hideEditCommentModal));
+        modalEl.addEventListener('click', e => { if (e.target === modalEl) hideEditCommentModal(); });
+        modalEl.querySelector('[data-edit="save"]').addEventListener('click', () => saveEditComment(id, bodyEl, ta));
+
+        requestAnimationFrame(() => modalEl.classList.remove('opacity-0', 'pointer-events-none'));
+        if (ta) setTimeout(() => ta.focus(), 200);
+    }
+
+    function hideEditCommentModal() {
+        const modalEl = document.getElementById('edit-comment-modal');
+        if (!modalEl) return;
+        modalEl.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => modalEl.remove(), 200);
+        if (!document.getElementById('delete-comment-modal')) document.body.style.overflow = '';
+    }
+
+    async function saveEditComment(id, bodyEl, textarea) {
+        const ta    = textarea || document.getElementById('edit-comment-text');
+        const newText = ta ? ta.value.trim() : '';
+        if (newText === '') return alert('Komentar tidak boleh kosong.');
+        if (newText === (bodyEl ? bodyEl.textContent.trim() : '')) return hideEditCommentModal();
+
+        const saveBtn = document.querySelector('#edit-comment-modal [data-edit="save"]');
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '...'; }
         try {
             const res = await fetch(`/project/${PROJECT_ID}/comment/${id}`, {
                 method: 'PUT',
@@ -384,18 +450,63 @@
                 body: JSON.stringify({ comment: newText })
             });
             const data = await res.json();
-            if (data.success) {
-                if (bodyEl) bodyEl.textContent = data.body;
-            } else {
-                alert(data.message || 'Gagal mengedit komentar.');
-            }
+            if (!res.ok || !data.success) throw new Error(data.message || 'Gagal mengedit komentar.');
+            if (bodyEl) bodyEl.textContent = data.body;
+            hideEditCommentModal();
         } catch (e) {
-            alert('Gagal mengedit komentar.');
+            alert(e.message || 'Gagal mengedit komentar.');
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Simpan'; }
         }
     }
 
-    async function deleteComment(id, btn) {
-        if (!confirm('Hapus komentar ini?')) return;
+    // ===== Modal Hapus Komentar =====
+    function showDeleteCommentModal(id, btn) {
+        const host     = document.createElement('div');
+        host.innerHTML = `
+            <div id="delete-comment-modal" class="fixed inset-0 z-[60] bg-slate-900/80 backdrop-blur-xl flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+                <div class="bg-white dark:bg-zinc-900 rounded-3xl sm:rounded-3xl w-full max-w-md p-6 shadow-2xl shadow-[8px_8px_0px_0px_#18181b] dark:shadow-[8px_8px_0px_0px_#f4f4f5] border-4 border-zinc-900 dark:border-zinc-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-black text-base">Hapus Komentar</h3>
+                        <button type="button" data-del="cancel"
+                                class="text-zinc-500 hover:text-zinc-400 focus:outline-none cursor-pointer">
+                            ✕
+                        </button>
+                    </div>
+                    <p class="text-xs font-bold text-zinc-600 mb-4">Apakah Anda yakin ingin menghapus komentar ini?</p>
+                    <div class="flex justify-end gap-3">
+                        <button type="button" data-del="cancel"
+                                class="px-5 py-2.5 bg-zinc-100 text-zinc-900 text-xs font-black rounded-xl border-2 border-zinc-900 hover:bg-zinc-200 transition cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="button" data-del="confirm"
+                                class="nb-btn px-5 py-2.5 bg-red-600 text-white text-xs font-black rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] shrink-0 cursor-pointer">
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        const modalEl = host.firstElementChild;
+        document.body.appendChild(modalEl);
+        document.body.style.overflow = 'hidden';
+
+        modalEl.querySelectorAll('[data-del="cancel"]').forEach(el => el.addEventListener('click', hideDeleteCommentModal));
+        modalEl.addEventListener('click', e => { if (e.target === modalEl) hideDeleteCommentModal(); });
+        modalEl.querySelector('[data-del="confirm"]').addEventListener('click', () => confirmDeleteComment(id, btn));
+
+        requestAnimationFrame(() => modalEl.classList.remove('opacity-0', 'pointer-events-none'));
+    }
+
+    function hideDeleteCommentModal() {
+        const modalEl = document.getElementById('delete-comment-modal');
+        if (!modalEl) return;
+        modalEl.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => modalEl.remove(), 200);
+        if (!document.getElementById('edit-comment-modal')) document.body.style.overflow = '';
+    }
+
+    async function confirmDeleteComment(id, btn) {
+        hideDeleteCommentModal();
         try {
             const res = await fetch(`/project/${PROJECT_ID}/comment/${id}`, {
                 method: 'DELETE',
@@ -405,16 +516,25 @@
                 }
             });
             const data = await res.json();
-            if (data.success) {
-                const item = btn.closest('[data-id]');
-                if (item) item.remove();
-                const countEl = document.getElementById('comment-count');
-                if (countEl) countEl.textContent = Math.max(0, parseInt(countEl.textContent || '0') - 1);
-            } else {
-                alert(data.message || 'Gagal menghapus komentar.');
+            if (!res.ok || !data.success) throw new Error(data.message || 'Gagal menghapus komentar.');
+
+            // Baris komentar (root) atau baris balasan — ambil yang paling dekat dari tombol
+            const item = btn
+                ? btn.closest('.reply-row, .comment-item')
+                : document.querySelector(`.comment-item[data-id="${id}"]`);
+            if (item) item.remove();
+
+            const countEl = document.getElementById('comment-count');
+            if (countEl) countEl.textContent = Math.max(0, parseInt(countEl.textContent || '0', 10) - 1);
+
+            // Kalau komentar tinggal kosong, tampilkan pesan "belum ada komentar"
+            if (container && !container.querySelector('.comment-item')) {
+                container.insertAdjacentHTML('beforeend',
+                    '<div id="no-comments" class="text-center py-16 text-xs font-bold text-zinc-500">' +
+                    'Belum ada komentar. Jadilah yang pertama memberi apresiasi!</div>');
             }
         } catch (e) {
-            alert('Gagal menghapus komentar.');
+            alert(e.message || 'Gagal menghapus komentar.');
         }
     }
 </script>

@@ -43,8 +43,8 @@ document.addEventListener("DOMContentLoaded", function () {
             {
                 name: "Rida Masrifa",
                 kelas: "XII PPLG 1",
-                roles: ["Backend Developer"],
-                badgeBgs: ["bg-yellow-300"],
+                roles: ["Backend Developer", "QA Tester"],
+                badgeBgs: ["bg-yellow-300", "bg-emerald-300",],
                 img: "assets/img/rida.jpg",
                 imgPosition: "object-[center_25%]",
                 github: "https://github.com/Ridamasrifaa",
@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 img: "assets/img/zaki.jpg",
                 imgPosition: "object-[center_100%]",
                 github: "https://github.com/faizinurzaki12",
-                portfolio: "https://zackynurfazz.netlify.app"
+                portfolio: "https://zackynurfazz.itforfun.my.id"
             },
             {
                 name: "Zahra Afifah Hifdillah",

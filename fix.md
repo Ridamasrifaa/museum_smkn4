@@ -137,5 +137,32 @@ Perbaikan dilakukan agar aplikasi Museum Karya SMKN 4 lolos pengujian fungsional
 - Temuan: ada kurung kurawal ekstra pada script detail karya yang menyebabkan seluruh JavaScript error, sehingga modal komentar dan like tidak berfungsi.
 - Perbaikan: menghapus kurung kurawal ekstra agar script berjalan normal.
 
+## Update 3 Siswa — Wajib Karya Sendiri & Hapus UU Tentang Dagang
+- Temuan: halaman `/siswa/hak-cipta` belum menegaskan kewajiban project hasil karya sendiri, dan masih memuat UU Paten, UU Merek, UU Desain Industri, serta UU Rahasia Dagang yang termasuk ranah dagang/industri. Museum hanya menampilkan karya project lima jurusan (PPLG, TKJ, DKV, TOI, TSM).
+- Perbaikan 1: menambahkan blok "Wajib Karya Sendiri" dengan dasar UU 28/2014 Pasal 1 angka 2 dan Pasal 5 ayat (1) huruf a/e; intro halaman dan checklist butir 01 diperjelas, butir 04 mengganti "merek" menjadi "nama".
+- Perbaikan 2: menghapus UU RI No. 13/2016 (Paten), UU RI No. 20/2016 (Merek), UU RI No. 31/2000 (Desain Industri), dan UU RI No. 30/2000 (Rahasia Dagang) dari tabel dasar hukum; catatan bawah tabel hanya menyebut UU Hak Cipta dan UU ITE.
+- Perbaikan 3: melengkapi teks Pasal 44 ayat (1) huruf a dengan syarat "tidak merugikan kepentingan yang wajar dari Pencipta atau Pemegang Hak Cipta" sesuai teks resmi.
+- Perbaikan 4: mengecek ulang seluruh pasal/ayat terhadap teks resmi UU 28/2014 dan UU ITE di `/tmp/opencode/uu28.txt` dan `/tmp/opencode/uu11.txt` — sesuai.
+- Hasil pengujian: `HakCiptaSiswaTest` 5/5 lulus (35 assertions), seluruh tes 7/7 lulus (37 assertions).
+
+## Update 2 Siswa — Hak Cipta Tentang Karya, Bukan Ekonomi
+- Temuan: halaman `/siswa/hak-cipta` hasil Update 1 masih membahas hak ekonomi, komersial, denda, dan nominal uang (Pasal 4, Pasal 9 ayat (1)-(3), Pasal 43 huruf d, Pasal 112, Pasal 113). Pemilik project meminta halaman ini fokus ke **project/karya**, bukan ekonomi.
+- Perbaikan 1: Pasal 4 diganti dengan Pasal 1 angka 2 (Pencipta) dan Pasal 1 angka 3 (Ciptaan) pada bagian "Karya Kamu Dilindungi Sejak Hari Pertama".
+- Perbaikan 2: bagian 03 diubah menjadi "Batas Memakai Karya Orang Lain"; Pasal 9 ayat (1)-(3) dan Pasal 43 huruf d dihapus, Pasal 7 ayat (3) ditambahkan, Pasal 5 ayat (1) dan Pasal 44 ayat (1) huruf a dibersihkan dari kata komersial.
+- Perbaikan 3: bagian 05 "Sanksi Pelanggaran Hak Cipta" diubah menjadi "Etika Karya & Konsekuensinya"; Pasal 112, Pasal 113 ayat (1)-(4), seluruh nominal `Rp...`, kata denda/pidana/keuntungan komersial dihapus. Diganti materi plagiat, atribusi, dan konten karya (UU ITE Pasal 27 ayat (3), 28 ayat (2), 30 ayat (1), 32 ayat (1)).
+- Perbaikan 4: judul halaman menjadi "Hak Cipta & Karya: Apa yang Boleh dan Tidak Boleh"; placeholder pencarian `denda` diganti `atribusi`; checklist butir ke-07 tentang nama pencipta asli ditambahkan; tabel UU baris UU 28/2014 disesuaikan.
+- Perbaikan 5: tes `HakCiptaSiswaTest` diperbarui dengan `assertDontSee` untuk `hak ekonomi`, `komersial`, `Rp`, `denda`, dan `Pasal 113`.
+- Hasil pengujian: `HakCiptaSiswaTest` 4/4 lulus (19 assertions), seluruh tes 6/6 lulus (21 assertions).
+
+## Update 1 Siswa — Halaman Hak Cipta & Hukum Project
+- Temuan: halaman Kirim Project hanya memuat syarat & ketentuan singkat tanpa rujukan hukum yang jelas, sehingga siswa tidak punya panduan resmi tentang karya yang dilindungi, yang tidak boleh dihakciptakan, dan sanksi pelanggaran.
+- Perbaikan 1: menambahkan route `siswa.hak-cipta` dan method `hakCipta()` di `ProjectController` untuk halaman panduan baru (`resources/views/siswa/hak-cipta.blade.php`).
+- Perbaikan 2: memasukkan pasal/ayat resmi UU RI No. 28 Tahun 2014 (Pasal 1 angka 1 & 9, Pasal 4, Pasal 5 ayat (1), Pasal 9 ayat (1)-(3), Pasal 40 ayat (1) huruf s & ayat (3), Pasal 41 huruf a-c, Pasal 42 huruf a-e, Pasal 43 huruf d, Pasal 44 ayat (1) huruf a, Pasal 58, Pasal 59, Pasal 112, Pasal 113 ayat (1)-(4)), UU ITE (UU RI No. 11 Tahun 2008 yang diubah UU RI No. 19 Tahun 2016, Pasal 27 ayat (3), 28 ayat (2), 30 ayat (1), 32 ayat (1)), serta UU Paten, Merek, Desain Industri, dan Rahasia Dagang pada tabel dasar hukum.
+- Perbaikan 3: menambahkan tautan panduan pada Syarat & Ketentuan halaman `/siswa/upload` dan menu "Hak Cipta & Hukum" di sidebar/dropdown layout siswa.
+- Perbaikan 4: menambahkan interaksi pencarian pasal, buka/tutup semua, dan salin checklist; seluruhnya memakai JavaScript vanilla yang sudah dipakai project.
+- Temuan saat pengujian: route `siswa.upload` belum memiliki nama, sehingga `route('siswa.upload')` memicu error; diperbaiki dengan memakai `url('/siswa/upload')`.
+- Temuan lingkungan: ekstensi PHP `pdo_sqlite` tidak tersedia, sehingga `php artisan test` dengan SQLite gagal (`could not find driver`); pengujian dijalankan pada database MySQL sementara `museum_hakcipta_test`.
+- Hasil pengujian: `HakCiptaSiswaTest` 3/3 lulus, seluruh tes 5/5 lulus (14 assertions).
+
 ## Catatan
 - Tidak ada `git add`/commit/push dilakukan sesuai larangan.

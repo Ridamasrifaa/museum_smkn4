@@ -45,11 +45,11 @@
 
             @auth
                 @if (Auth::id() === $c->user_id && $c->created_at->diffInMinutes(now()) <= 5)
-                    <button type="button" onclick="editComment({{ $c->id }}, this)"
+                    <button type="button" onclick="showEditCommentModal({{ $c->id }}, this)"
                             class="mt-1.5 ml-1 text-[11px] font-black text-amber-600 hover:text-amber-700 cursor-pointer">
                         Edit
                     </button>
-                    <button type="button" onclick="deleteComment({{ $c->id }}, this)"
+                    <button type="button" onclick="showDeleteCommentModal({{ $c->id }}, this)"
                             class="mt-1.5 ml-1 text-[11px] font-black text-red-600 hover:text-red-700 cursor-pointer">
                         Hapus
                     </button>

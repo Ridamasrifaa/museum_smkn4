@@ -231,6 +231,13 @@
                             <li>Karya yang melanggar hak cipta atau mengandung konten negatif akan langsung dihapus.</li>
                             <li>Karya adalah buatan siswa SMKN 4 Tasikmalaya aktif dan alumni.</li>
                             <li>Karya tidak mengandung SARA.</li>
+                            <li>
+                                Sebelum mengirim, baca
+                                <a href="{{ route('siswa.hak-cipta') }}" class="underline font-black text-[#4338CA] hover:text-[#312E81]">
+                                    panduan Hak Cipta &amp; Undang-Undang terkait
+                                </a>
+                                agar karya kamu terlindungi dan tidak melanggar hukum.
+                            </li>
                         </ul>
 
                         <hr class="border-slate-300 my-2" />

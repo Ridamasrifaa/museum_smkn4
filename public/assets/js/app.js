@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const changelogData = [
         {
             version: "v1.0",
-            date: "25 September 2026",
+            date: "16 Desember 2026",
             features: [
                 "Merilis platform awal Museum Karya SMKN 4 Tasikmalaya",
                 "Menambahkan menu Beranda, Karya, Artikel, dan Tentang",

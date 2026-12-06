@@ -7,6 +7,7 @@
     <title>@yield('title', 'Super Admin') - Museum Karya PPLG</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="{{ asset('assets/css/admin/style.css') }}">
+    @stack('styles')
 </head>
 <body class="bg-[#F5F1E8]">
     @php

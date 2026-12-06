@@ -26,6 +26,15 @@ class ProjectController extends Controller
         return view('siswa.karya', compact('projects'));
     }
 
+    /**
+     * Halaman edukasi hak cipta dan dasar hukum terkait karya siswa.
+     * Dipakai sebagai panduan sebelum siswa mengirim project.
+     */
+    public function hakCipta()
+    {
+        return view('siswa.hak-cipta');
+    }
+
     public function show(Project $project)
     {
         if ($project->user_id != Auth::id()) {
