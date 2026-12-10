@@ -14,6 +14,29 @@
         $navActive   = 'flex items-center gap-3 px-4 py-3 rounded-2xl border-[3px] border-black bg-amber-300 text-black font-black shadow-[4px_4px_0px_0px_#000]';
         $navInactive = 'flex items-center gap-3 px-4 py-3 rounded-2xl border-[3px] border-black bg-white text-black font-bold hover:bg-gray-50 transition';
         $navItem = fn($active) => $active ? $navActive : $navInactive;
+
+        // ===== Data menu superadmin (satu sumber untuk sidebar & tab bar mobile) =====
+        // 'tabIcon' = nama icon heroicons untuk bottom tab bar (partials/bottom-tabbar)
+        $saNav = [
+            ['label' => 'Dashboard',         'url' => url('/superadmin/dashboard'),        'active' => Request::is('superadmin/dashboard*'),        'tabIcon' => 'home'],
+            ['label' => 'Manajemen Admin',   'url' => url('/superadmin/manajemen-admin'),  'active' => Request::is('superadmin/manajemen-admin*'),  'tabIcon' => 'cog'],
+            ['label' => 'Karya',             'url' => url('/admin/karya'),                 'active' => Request::is('admin/karya*'),                 'tabIcon' => 'photo'],
+            ['label' => 'Siswa',             'url' => url('/admin/siswa'),                 'active' => Request::is('admin/siswa*'),                 'tabIcon' => 'users'],
+            ['label' => 'Kategori',          'url' => url('/admin/kategori'),              'active' => Request::is('admin/kategori*'),              'tabIcon' => 'tag'],
+            ['label' => 'Artikel',           'url' => url('/admin/artikel'),               'active' => Request::is('admin/artikel*'),               'tabIcon' => 'doc'],
+            ['label' => 'Kode Unik',         'url' => route('admin.kode-undangan.index'),  'active' => request()->routeIs('admin.kode-undangan.*'), 'tabIcon' => 'key'],
+        ];
+
+        // ===== Data tab bar mobile (navbar bawah, maks 5 slot) =====
+        $tabMenus  = array_slice($saNav, 0, 4);
+        $moreMenus = array_slice($saNav, 4);
+        $moreMenus[] = [
+            'label'   => 'Logout',
+            'url'     => '#',
+            'active'  => false,
+            'tabIcon' => 'logout',
+            'action'  => 'logout',
+        ];
     @endphp
 
     <div class="lg:flex lg:h-screen lg:overflow-hidden">
@@ -29,13 +52,9 @@
             </div>
 
             <nav class="flex-1 overflow-y-auto space-y-3">
-                <a href="{{ url('/superadmin/dashboard') }}" class="{{ $navItem(Request::is('superadmin/dashboard*')) }}"><span>Dashboard</span></a>
-                <a href="{{ url('/superadmin/manajemen-admin') }}" class="{{ $navItem(Request::is('superadmin/manajemen-admin*')) }}"><span>Manajemen Admin</span></a>
-                <a href="{{ url('/admin/karya') }}" class="{{ $navItem(Request::is('admin/karya*')) }}"><span>Karya</span></a>
-                <a href="{{ url('/admin/siswa') }}" class="{{ $navItem(Request::is('admin/siswa*')) }}"><span>Siswa</span></a>
-                <a href="{{ url('/admin/kategori') }}" class="{{ $navItem(Request::is('admin/kategori*')) }}"><span>Kategori</span></a>
-                <a href="{{ url('/admin/artikel') }}" class="{{ $navItem(Request::is('admin/artikel*')) }}"><span>Artikel</span></a>
-                <a href="{{ route('admin.kode-undangan.index') }}" class="{{ $navItem(request()->routeIs('admin.kode-undangan.*')) }}"><span>Kode Unik</span></a>
+                @foreach ($saNav as $m)
+                    <a href="{{ $m['url'] }}" @if ($m['active']) aria-current="page" @endif class="{{ $navItem($m['active']) }}"><span>{{ $m['label'] }}</span></a>
+                @endforeach
             </nav>
 
             <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
@@ -47,43 +66,15 @@
             </button>
         </aside>
 
-        {{-- ================= MOBILE TOPBAR (<lg) ================= --}}
+        {{-- ================= MOBILE TOPBAR (<lg). Navigasi memakai tab bar di bawah. ================= --}}
         <div class="lg:hidden sticky top-0 z-30 bg-[#F5F1E8] p-4">
             <div class="flex items-center justify-between gap-3 bg-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_0px_#000] px-4 py-3">
-                <button type="button" onclick="toggleMobileNav()" id="mobileNavToggle" class="w-10 h-10 shrink-0 border-[3px] border-black rounded-xl bg-amber-300 flex items-center justify-center font-black text-lg">☰</button>
                 <h1 class="font-black uppercase text-sm text-center flex-1 truncate">@yield('page_title', 'Dashboard')</h1>
                 <div class="text-right leading-tight shrink-0">
                     <p class="font-black text-xs">{{ Auth::user()->name ?? 'Super Admin' }}</p>
                     <p class="text-[10px] text-violet-600 font-bold uppercase">Super Admin</p>
                 </div>
             </div>
-        </div>
-
-        {{-- ================= MOBILE FULLSCREEN NAV PANEL ================= --}}
-        <div id="mobileNavPanel" class="hidden lg:hidden fixed inset-0 z-40 bg-[#F5F1E8] p-4 overflow-y-auto">
-            <div class="flex items-center justify-between gap-3 bg-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_0px_#000] px-4 py-3 mb-4">
-                <button type="button" onclick="toggleMobileNav()" class="w-10 h-10 shrink-0 border-[3px] border-black rounded-xl bg-violet-400 flex items-center justify-center font-black text-lg">✕</button>
-                <h1 class="font-black uppercase text-sm text-center flex-1 truncate">Menu</h1>
-                <div class="text-right leading-tight shrink-0">
-                    <p class="font-black text-xs">{{ Auth::user()->name ?? 'Super Admin' }}</p>
-                    <p class="text-[10px] text-violet-600 font-bold uppercase">Super Admin</p>
-                </div>
-            </div>
-
-            <nav class="space-y-3">
-                <a href="{{ url('/superadmin/dashboard') }}" class="{{ $navItem(Request::is('superadmin/dashboard*')) }}"><span>Dashboard</span></a>
-                <a href="{{ url('/superadmin/manajemen-admin') }}" class="{{ $navItem(Request::is('superadmin/manajemen-admin*')) }}"><span>Manajemen Admin</span></a>
-                <a href="{{ url('/admin/karya') }}" class="{{ $navItem(Request::is('admin/karya*')) }}"><span>Karya</span></a>
-                <a href="{{ url('/admin/siswa') }}" class="{{ $navItem(Request::is('admin/siswa*')) }}"><span>Siswa</span></a>
-                <a href="{{ url('/admin/kategori') }}" class="{{ $navItem(Request::is('admin/kategori*')) }}"><span>Kategori</span></a>
-                <a href="{{ url('/admin/artikel') }}" class="{{ $navItem(Request::is('admin/artikel*')) }}"><span>Artikel</span></a>
-                <a href="{{ route('admin.kode-undangan.index') }}" class="{{ $navItem(request()->routeIs('admin.kode-undangan.*')) }}"><span>Kode Unik</span></a>
-            </nav>
-
-            <button type="button" onclick="openLogoutModal()"
-                class="w-full mt-4 px-4 py-3 bg-red-400 text-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_0px_#000] font-black uppercase text-sm cursor-pointer">
-                Logout
-            </button>
         </div>
 
         {{-- ================= MAIN CONTENT ================= --}}
@@ -99,7 +90,8 @@
                 </div>
             </header>
 
-            <div class="flex-1 lg:overflow-y-auto p-4 lg:p-8 lg:pt-4 relative">
+            {{-- pb-24 = ruang tab bar mobile --}}
+            <div class="flex-1 lg:overflow-y-auto p-4 pb-24 lg:p-8 lg:pt-4 lg:pb-8 relative">
                 @yield('content')
             </div>
         </div>
@@ -138,10 +130,19 @@
         function confirmLogout() {
             document.getElementById('logout-form').submit();
         }
-        function toggleMobileNav() {
-            document.getElementById('mobileNavPanel').classList.toggle('hidden');
-        }
     </script>
+
+    {{-- Tab bar mobile (navbar bawah) --}}
+    @include('partials.bottom-tabbar', [
+        'tabMenus'    => $tabMenus,
+        'moreMenus'   => $moreMenus,
+        'barClass'    => 'bg-[#F5F1E8] border-t-[3px] border-black shadow-[0_-4px_0_0_#000]',
+        'sheetClass'  => 'bg-white border-[3px] border-black shadow-[5px_5px_0_0_#000]',
+        'activeClass'     => 'bg-amber-300',
+        'activeTextClass' => 'text-black',
+        'idleClass'       => 'text-gray-700 hover:bg-white/70',
+        'borderColor'     => '#000000',
+    ])
 
     @stack('scripts')
 </body>

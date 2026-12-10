@@ -16,6 +16,51 @@
 </head>
 <body class="overflow-x-hidden">
 
+    @php
+        // ===== Data menu admin (satu sumber untuk sidebar desktop & tab bar mobile) =====
+        // 'tabIcon' = nama icon heroicons untuk bottom tab bar (partials/bottom-tabbar)
+        $adminNav = [
+            ['label' => 'Dashboard', 'url' => url('/admin/dashboard'), 'active' => Request::is('admin/dashboard*'), 'tabIcon' => 'home'],
+            ['label' => 'Karya',     'url' => url('/admin/karya'),     'active' => Request::is('admin/karya*'),     'tabIcon' => 'photo'],
+            ['label' => 'Siswa',     'url' => url('/admin/siswa'),     'active' => Request::is('admin/siswa*'),     'tabIcon' => 'users'],
+            ['label' => 'Kategori',  'url' => url('/admin/kategori'),  'active' => Request::is('admin/kategori*'),  'tabIcon' => 'tag'],
+        ];
+
+        // MENU USERS KHUSUS SUPER ADMIN
+        if (auth()->check() && auth()->user()->isSuperAdmin()) {
+            $adminNav[] = [
+                'label'   => 'Users',
+                'url'     => url('/superadmin/manajemen-admin'),
+                'active'  => Request::is('superadmin/manajemen-admin*') || Request::is('admin/manajemen-admin*'),
+                'tabIcon' => 'cog',
+            ];
+        }
+
+        $adminNav[] = ['label' => 'Artikel',     'url' => url('/admin/artikel'),    'active' => Request::is('admin/artikel*'),    'tabIcon' => 'doc'];
+        $adminNav[] = ['label' => 'Kode Unik',   'url' => route('admin.kode-undangan.index'), 'active' => request()->routeIs('admin.kode-undangan.*'), 'tabIcon' => 'key'];
+        $adminNav[] = ['label' => 'Profil Saya', 'url' => url('/admin/profile'),    'active' => Request::is('admin/profile*'),    'tabIcon' => 'user'];
+
+        if (auth()->check() && auth()->user()->isSuperAdmin()) {
+            $adminNav[] = [
+                'label'   => 'Kembali ke Super Admin',
+                'url'     => url('/superadmin/dashboard'),
+                'active'  => request()->routeIs('superadmin.dashboard*'),
+                'tabIcon' => 'back',
+            ];
+        }
+
+        // ===== Data tab bar mobile (navbar bawah, maks 5 slot) =====
+        $tabMenus  = array_slice($adminNav, 0, 4);
+        $moreMenus = array_slice($adminNav, 4);
+        $moreMenus[] = [
+            'label'   => 'Logout',
+            'url'     => '#',
+            'active'  => false,
+            'tabIcon' => 'logout',
+            'action'  => 'logout',
+        ];
+    @endphp
+
     <div class="flex h-screen overflow-hidden relative">
 
         {{-- ============================ --}}
@@ -48,14 +93,10 @@
         {{-- ============================ --}}
         <div class="flex-1 flex flex-col overflow-hidden w-full relative">
 
-            {{-- HEADER UTAMA (berisi hamburger + dropdown khusus mobile) --}}
+            {{-- HEADER UTAMA (judul + aksi). Navigasi mobile memakai tab bar di bawah. --}}
             <header class="admin-header z-20 relative">
                 <div class="px-4 sm:px-8 py-4 flex justify-between items-center gap-4">
                     <div class="flex items-center gap-3 min-w-0">
-                        {{-- Tombol Hamburger: hanya tampil di bawah lg --}}
-                        <button onclick="toggleMobileDropdown()" class="lg:hidden p-2 bg-[#ffcc00] border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] font-bold cursor-pointer hover:bg-yellow-400 active:translate-y-0.5 transition shrink-0">
-                            🍔
-                        </button>
                         <h1 class="text-base sm:text-2xl font-black text-gray-900 tracking-tight truncate">@yield('page_title', 'Dashboard Admin')</h1>
                     </div>
 
@@ -70,23 +111,10 @@
                         </div>
                     </div>
                 </div>
-
-                {{-- DROPDOWN NAVIGASI MOBILE SLOWMOTION (hanya di bawah lg) --}}
-                <div id="mobileDropdown" class="lg:hidden bg-[#fffdf9] border-b-3 border-black shadow-[0_6px_0px_#000] px-4 py-3 absolute top-full left-0 right-0 z-30">
-                    <nav class="space-y-2">
-                        @include('partials.navbar-admin')
-                    </nav>
-
-                    <div class="pt-3 mt-3 border-t-2 border-black">
-                        <button type="button" onclick="openLogoutModal()" class="w-full px-4 py-2 bg-red-500 text-white rounded-xl btn-neubrutal cursor-pointer text-sm">
-                            Logout
-                        </button>
-                    </div>
-                </div>
             </header>
 
-            {{-- KONTEN HALAMAN --}}
-            <div class="flex-1 overflow-auto p-4 sm:p-8 relative">
+            {{-- KONTEN HALAMAN (pb-24 = ruang tab bar mobile) --}}
+            <div class="flex-1 overflow-auto p-4 sm:p-8 pb-24 lg:pb-8 relative">
                 @yield('content')
             </div>
         </div>
@@ -122,12 +150,6 @@
     </div>
 
     <script>
-        // Toggle dropdown navigasi mobile (dengan animasi class, khusus < lg)
-        function toggleMobileDropdown() {
-            const dropdown = document.getElementById('mobileDropdown');
-            dropdown.classList.toggle('dropdown-open');
-        }
-
         // Modal Logout
         function openLogoutModal() {
             document.getElementById('logoutModal').classList.remove('hidden');
@@ -160,6 +182,18 @@
             </div>
         </div>
     @endif
+
+    {{-- Tab bar mobile (navbar bawah) --}}
+    @include('partials.bottom-tabbar', [
+        'tabMenus'    => $tabMenus,
+        'moreMenus'   => $moreMenus,
+        'barClass'    => 'bg-[#fffdf9] border-t-[3px] border-black shadow-[0_-4px_0_0_#000]',
+        'sheetClass'  => 'bg-[#fffdf9] border-[3px] border-black shadow-[5px_5px_0_0_#000]',
+        'activeClass'     => 'bg-[#ffcc00]',
+        'activeTextClass' => 'text-black',
+        'idleClass'       => 'text-gray-600 hover:bg-[#f1f5f9]',
+        'borderColor'     => '#000000',
+    ])
 
     @stack('scripts')
 </body>

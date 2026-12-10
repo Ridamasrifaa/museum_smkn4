@@ -97,3 +97,51 @@ Update:
 - Fitur-fitur utama terverifikasi: hak cipta karya sendiri, pengecualian UU dagang, warna badge konsisten, modal komentar kustom, dan fitur dev (QA Tester Rida).
 - Status: semua fitur lulus uji, siap untuk digunakan.
 
+## Bug 10 (8 Desember 2026)
+
+- Masalah 1: upload foto profil siswa error saat kompresi — pemanggilan fungsi tidak terdefinisi di `app/Http/Controllers/Siswa/ProfilController.php` baris 99 (`imagecreatefromstring`). Akar bug: ekstensi **PHP GD tidak terpasang** di server, sehingga seluruh fungsi kompresi (`imagecreatefromstring`, `imagecreatetruecolor`, `imagejpeg`) tidak ada.
+- Perbaikan: memasang ekstensi `php8.4-gd` (PHP 8.4.27 → 8.4.28). **Kode kompresi image dipertahankan persis seperti sebelumnya** (avatar maks 50 KB, foto karya maks 45 KB, resize + turunkan kualitas bertahap) — tidak ada logika yang diubah.
+- Masalah 2: halaman upload project menampilkan elemen nomor WhatsApp untuk jurusan TKJ (TJKT) & TSM.
+- Perbaikan: blok banner "Nomor WhatsApp kamu belum diisi..." di `resources/views/siswa/upload.blade.php` dihapus untuk kedua jurusan tersebut.
+- Test: menambahkan `tests/Feature/Bug10UploadTest.php` (3 tes): upload avatar terkompresi ≤ 50 KB tanpa error, upload karya TKJ dengan foto terkompresi ≤ 45 KB (`file_type` = `image/jpeg`), dan halaman upload tidak lagi menampilkan elemen nomor WhatsApp untuk TKJ & TSM.
+- Verifikasi: `php artisan test` lulus **17/17 tes (98 assertions)** di environment MySQL.
+
+## Update Navbar (10 Desember 2026)
+
+- Navbar mobile halaman **siswa, admin, dan superadmin** diubah menjadi **tab bar di bawah layar** (bottom tab bar) dengan aturan **maksimal 5 slot**:
+  - Jika menu muat (≤ 5) → semua tampil sebagai tab langsung.
+  - Jika menu kelebihan → 4 tab utama + slot ke-5 tombol **"Lainnya"** yang membuka panel **drop ke atas** berisi sisa menu + Logout.
+- Partial baru `resources/views/partials/bottom-tabbar.blade.php` dipakai ketiga layout (satu sumber tab bar), dengan tema warna masing-masing: siswa indigo `#818CF8`, admin kuning `#ffcc00`, superadmin amber.
+- Icon memakai **heroicons** (set icon yang sama sudah dipakai di project): home, user, users, photo, tag, document-text, key, cog, upload, eye, arrow-left, ellipsis-horizontal, dan logout.
+- Per layout:
+  - **Siswa** (`layouts/siswa.blade.php`): tombol hamburger + dropdown `#mobileMenu` dihapus; 4 tab = Dashboard, Profil, My Karya Gue, Kirim Project; "Lainnya" berisi Hak Cipta & Hukum, Lihat Karya Siswa lain, Logout.
+  - **Admin** (`layouts/admin.blade.php`): tombol 🍔 + `#mobileDropdown` dihapus; menu admin dipusatkan ke `$adminNav` (satu sumber untuk sidebar desktop & tab bar, partial `navbar-admin` kini loop data); 4 tab = Dashboard, Karya, Siswa, Kategori; "Lainnya" berisi [Users], Artikel, Kode Unik, Profil Saya, [Kembali ke Super Admin], Logout.
+  - **Superadmin** (`layouts/superadmin.blade.php`): tombol ☰ + panel fullscreen `#mobileNavPanel` dihapus; sidebar kini loop `$saNav`; 4 tab = Dashboard, Manajemen Admin, Karya, Siswa; "Lainnya" berisi Kategori, Artikel, Kode Unik, Logout.
+- Detail: tab aktif memakai warna tema + `aria-current="page"`, panel "Lainnya" punya `role="menu"`, bisa ditutup dengan klik luar/Escape/resize layar, area konten diberi padding `pb-24` agar tidak tertutup tab bar, dan logout tetap tersedia lewat panel "Lainnya".
+- Test: menambahkan `tests/Feature/BottomTabbarTest.php` (4 tes): ketiga halaman memakai tab bar + maksimal 5 slot + dropdown lama sudah hilang, dan superadmin tetap mendapat tab bar saat membuka halaman admin.
+- Verifikasi: `php artisan test` lulus **21/21 tes (151 assertions)**; `php artisan view:cache` sukses (seluruh template Blade terkompilasi).
+
+## Bug 12 (10 Desember 2026)
+
+- **Icon tab bar tidak muncul** (siswa, admin, superadmin) — ditemukan 2 akar bug di `partials/bottom-tabbar.blade.php`:
+  1. Path SVG dimasukkan sebagai teks mentah di dalam `<svg>` tanpa tag `<path d="...">` → icon kosong/tak terlihat.
+  2. Partial membaca key `$m['icon']`, tetapi layout mengirim key `$m['tabIcon']` → semua icon jatuh ke fallback.
+  - Diperbaiki: path kini dibungkus `<path d="..."/>` oleh helper `$renderTabIcon()`, dan pembacaan key disamakan ke `tabIcon`.
+- **Tab bar "expanding label"** (sesuai pilihan desain): tab non-aktif tampil **icon saja** berbentuk **circle/rounded** dengan warna hover; **tab aktif melebar** (`flex-1`) menampilkan **icon + label** dalam bentuk **pill rounded** dengan warna tema + border neo-brutal. Tombol "Lainnya" ikut melebar bila menu di dalamnya sedang aktif.
+- Icon tetap memakai **heroicons yang sudah dipakai di project** (home, user, users, photo, tag, doc, key, cog, upload, eye, back, dots, logout) — tidak ada icon baru dari luar.
+- Tab icon-only diberi `aria-label` + `title` agar tetap aksesibel; panel "Lainnya" memakai warna tema layout masing-masing (indigo `#818CF8`, kuning `#ffcc00`, amber).
+- Test: menambahkan 3 tes di `tests/Feature/BottomTabbarTest.php` (total 7 tes di file itu): icon benar-benar ter-render (`<svg>` = `<path>` di dalam blok tab bar) dan tab aktif melebar + tab non-aktif circle/hover, untuk halaman siswa, admin, dan superadmin.
+- Verifikasi: `php artisan test` lulus **24/24 tes (175 assertions)**; `php artisan view:cache` sukses; tidak ada error baru di `storage/logs/laravel.log`.
+
+## Ganti Navbar Mobile (10 Desember 2026)
+
+- Navbar mobile **siswa, admin, dan superadmin** diubah menjadi **tab bar "sliding pill"** dengan ketentuan:
+  - **Setiap tab selalu menampilkan icon + text di bawah icon** (tidak ada lagi tab icon-only).
+  - Tab aktif ditandai **pill yang menggeser (slide) dengan animasi** ke tab terpilih — indikator `#tabPill` di dalam `#tabbarTrack`, memakai warna tema + border neo-brutal masing-masing layout (indigo `#818CF8`, kuning `#ffcc00`, amber).
+  - Saat tab lain diklik, pill **slide dulu ke tab tersebut (~220 ms)** baru halaman pindah; pill juga diposisikan ulang saat `load`/`resize` layar.
+  - Tab non-aktif: text abu dengan **warna hover bulat (rounded-full)**; tab aktif memakai `data-active` + `aria-current="page"`.
+- Aturan lama tetap berlaku: **maksimal 5 slot** (4 tab utama + tombol **"Lainnya"** yang membuka panel drop ke atas berisi sisa menu + Logout), icon tetap heroicons yang sudah dipakai di project.
+- Perubahan di `partials/bottom-tabbar.blade.php`: param `$activeClass` kini khusus latar pill, ditambah param baru `$activeTextClass` (teks/icon tab aktif) — ketiga layout (`layouts/siswa`, `layouts/admin`, `layouts/superadmin`) ikut disesuaikan.
+- Test: memperbarui `tests/Feature/BottomTabbarTest.php` — helper `assertExpandingLabel` diganti `assertSlidingPillWithLabels` (pill ada + animasi + JS `placePill()` + setiap tab punya `<svg>` **dan** text label), 3 tes diganti nama jadi `test_ganti_navbar_mobile_sliding_pill_di_*`, ditambah 1 tes baru `test_sliding_pill_menandai_tab_aktif_di_ketiga_halaman`, dan penghitungan slot kini menghitung tag `<a>`/`<button>` (bukan string di JS) agar tetap tepat 5.
+- Verifikasi: `php artisan test` lulus **25/25 tes (229 assertions)**; `php artisan view:cache` sukses; render partial dicek langsung (5 tab = icon + text, tab aktif bertanda `data-active`).
+

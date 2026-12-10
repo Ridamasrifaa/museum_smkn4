@@ -131,17 +131,6 @@
                         @endif
                     </div>
 
-                    {{-- Nomor WhatsApp untuk jurusan TJKT & TSM diambil dari profil siswa (users.phone_number),
-                         tidak lagi diisi ulang di sini. Kalau belum diisi, arahkan ke halaman profil. --}}
-                    @if (in_array($key, ['TKJ', 'TSM']) && empty(Auth::user()->instagram))
-                        <div class="rounded-xl bg-[#FDE68A] neo-border neo-shadow-sm px-4 py-3">
-                            <p class="text-xs font-extrabold text-slate-900 leading-relaxed">
-                                Nomor WhatsApp kamu belum diisi. Karya jurusan {{ $key === 'TKJ' ? 'TJKT' : 'TSM' }} butuh nomor WhatsApp aktif agar bisa dihubungi.
-                                <a href="{{ route('siswa.profil.edit') }}" class="underline font-black">Isi di halaman profil</a> dulu sebelum mengirim.
-                            </p>
-                        </div>
-                    @endif
-
                     {{-- Technology Stack / Tools --}}
                     <div>
                         <label class="block text-sm font-extrabold text-slate-800 mb-2">{{ $f['tech_label'] }}</label>
