@@ -187,3 +187,13 @@ Fix:
 - Menambahkan `md:dark:shadow-none` pada `resources/views/partials/navbar.blade.php` agar shadow mobile benar-benar hilang di desktop pada mode gelap. Tampilan light mode dan dropdown mobile tidak berubah.
 - Verifikasi visual dengan render headless (1366x768) di halaman `/`, `/karya`, `/artikel`, dan `/tentang` mode gelap: kini hanya ada satu underline rapi di bawah menu aktif, tanpa garis menyambung.
 - `php artisan test` lulus **47/47 tes (309 assertions)** dan `php artisan view:cache` berhasil.
+
+## Revisi 4 (12 Desember 2026)
+
+Fix:
+- Menyamakan tampilan item menu sidebar **Admin** dan **Super Admin** dengan sidebar **Siswa**: item yang tidak aktif kini tampil sebagai kotak `rounded` berbingkai hitam dan berbayang, serta memiliki animasi `translate` ke atas-kiri saat di-hover.
+- **Admin** (`public/assets/css/style.css`): `.nav-link-idle` diberi background `#fffdf9`, border hitam 2px, dan shadow 2px; hover kini menggeser item `-2px, -2px` dengan shadow 4px. `.nav-link-active` juga diberi transisi dan hover serupa agar konsisten, tanpa mengubah warna kuning khas admin.
+- **Super Admin** (`resources/views/layouts/superadmin.blade.php`): `$navInactive` ditambah shadow 2px serta `hover:translate` + shadow 4px; `$navActive` ditambah transisi dan hover `translate` + shadow 6px. Warna amber khas Super Admin tetap dipertahankan.
+- Tidak mengubah warna/style khas tiap role, alur bisnis, route, maupun struktur database.
+- Verifikasi computed style (lebar desktop 1366px): item idle Admin berbingkai `2px solid #000`, `border-radius 12px`, shadow `2px 2px`, dan saat hover `transform translate(-2px,-2px)` + shadow `4px 4px`; item idle Super Admin berbingkai `3px solid #000`, `border-radius 16px`, shadow `2px 2px`, hover bergeser `-2px,-2px` + shadow `4px 4px`.
+- `php artisan test` lulus **47/47 tes (309 assertions)** dan `php artisan view:cache` berhasil.

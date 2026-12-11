@@ -24,12 +24,20 @@ body {
     border: 2px solid #000000 !important;
     font-weight: 800 !important;
     box-shadow: 2px 2px 0px #000000;
+    transition: all 0.1s ease-in-out;
+}
+
+.nav-link-active:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0px #000000;
 }
 
 .nav-link-idle {
+    background-color: #fffdf9;
     color: #4b5563;
     font-weight: 700;
-    border: 2px solid transparent;
+    border: 2px solid #000000;
+    box-shadow: 2px 2px 0px #000000;
     transition: all 0.1s ease-in-out;
 }
 
@@ -37,7 +45,8 @@ body {
     background-color: #f3f4f6;
     color: #000000;
     border: 2px solid #000000;
-    box-shadow: 2px 2px 0px #000000;
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0px #000000;
 }
 
 .admin-header {
