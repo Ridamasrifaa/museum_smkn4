@@ -197,3 +197,13 @@ Fix:
 - Tidak mengubah warna/style khas tiap role, alur bisnis, route, maupun struktur database.
 - Verifikasi computed style (lebar desktop 1366px): item idle Admin berbingkai `2px solid #000`, `border-radius 12px`, shadow `2px 2px`, dan saat hover `transform translate(-2px,-2px)` + shadow `4px 4px`; item idle Super Admin berbingkai `3px solid #000`, `border-radius 16px`, shadow `2px 2px`, hover bergeser `-2px,-2px` + shadow `4px 4px`.
 - `php artisan test` lulus **47/47 tes (309 assertions)** dan `php artisan view:cache` berhasil.
+
+## Revisi 5 (12 Desember 2026)
+
+Fix:
+- Merapatkan kembali jarak antar-item menu dan padding vertikal sidebar **Admin** dan **Super Admin** yang terasa terlalu lebar setelah item menu diberi kotak rounded berbayang, tanpa mengubah styling kotak, shadow, maupun animasi hover `translate`.
+- **Admin**: `resources/views/layouts/admin.blade.php` mengubah `space-y-2` → `space-y-1`; `resources/views/partials/navbar-admin.blade.php` mengubah padding item `py-3` → `py-2`. Tinggi item kini 44px dengan jarak antar-item 4px (sebelumnya 52px dan 8px).
+- **Super Admin**: `resources/views/layouts/superadmin.blade.php` mengubah `space-y-3` → `space-y-2` dan padding `$navActive`/`$navInactive` `py-3` → `py-2`. Tinggi item kini 46px dengan jarak antar-item 8px (sebelumnya 54px dan 12px).
+- Warna khas tiap role (kuning Admin, amber Super Admin), kotak rounded, shadow, dan animasi hover `translate(-2px,-2px)` tetap dipertahankan.
+- Verifikasi computed style: hover tetap menggeser item `-2px,-2px` dan memperbesar shadow; sidebar Siswa tidak diubah.
+- `php artisan test` lulus **47/47 tes (309 assertions)** dan `php artisan view:cache` berhasil.

@@ -11,8 +11,8 @@
 </head>
 <body class="bg-[#F5F1E8]">
     @php
-        $navActive   = 'flex items-center gap-3 px-4 py-3 rounded-2xl border-[3px] border-black bg-amber-300 text-black font-black shadow-[4px_4px_0px_0px_#000] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000]';
-        $navInactive = 'flex items-center gap-3 px-4 py-3 rounded-2xl border-[3px] border-black bg-white text-black font-bold shadow-[2px_2px_0px_0px_#000] hover:bg-gray-50 hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[4px_4px_0px_0px_#000] transition-all';
+        $navActive   = 'flex items-center gap-3 px-4 py-2 rounded-2xl border-[3px] border-black bg-amber-300 text-black font-black shadow-[4px_4px_0px_0px_#000] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000]';
+        $navInactive = 'flex items-center gap-3 px-4 py-2 rounded-2xl border-[3px] border-black bg-white text-black font-bold shadow-[2px_2px_0px_0px_#000] hover:bg-gray-50 hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[4px_4px_0px_0px_#000] transition-all';
         $navItem = fn($active) => $active ? $navActive : $navInactive;
 
         // ===== Data menu superadmin (satu sumber untuk sidebar & tab bar mobile) =====
@@ -51,7 +51,7 @@
                 </div>
             </div>
 
-            <nav class="flex-1 overflow-y-auto space-y-3">
+            <nav class="flex-1 overflow-y-auto space-y-2">
                 @foreach ($saNav as $m)
                     <a href="{{ $m['url'] }}" @if ($m['active']) aria-current="page" @endif class="{{ $navItem($m['active']) }}"><span>{{ $m['label'] }}</span></a>
                 @endforeach

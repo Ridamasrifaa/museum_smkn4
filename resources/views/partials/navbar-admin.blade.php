@@ -11,7 +11,7 @@
 @foreach ($adminNav as $m)
     <a href="{{ $m['url'] }}"
        @if ($m['active']) aria-current="page" @endif
-       class="flex items-center gap-3 px-4 py-3 rounded-xl {{ $m['active'] ? 'nav-link-active' : 'nav-link-idle' }}">
+       class="flex items-center gap-3 px-4 py-2 rounded-xl {{ $m['active'] ? 'nav-link-active' : 'nav-link-idle' }}">
         <span>{{ $m['label'] }}</span>
     </a>
 @endforeach
