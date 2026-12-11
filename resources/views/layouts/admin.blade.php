@@ -73,7 +73,7 @@
                     <p class="font-extrabold text-gray-900 text-sm">Museum Karya SMKN 4</p>
                 </div>
 
-                <nav class="mt-6 space-y-1 px-4 overflow-y-auto max-h-[calc(100vh-200px)]">
+                <nav class="mt-6 space-y-2 px-4 overflow-y-auto max-h-[calc(100vh-200px)]">
                     @include('partials.navbar-admin')
                 </nav>
             </div>

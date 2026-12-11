@@ -207,3 +207,15 @@ Fix:
 - Warna khas tiap role (kuning Admin, amber Super Admin), kotak rounded, shadow, dan animasi hover `translate(-2px,-2px)` tetap dipertahankan.
 - Verifikasi computed style: hover tetap menggeser item `-2px,-2px` dan memperbesar shadow; sidebar Siswa tidak diubah.
 - `php artisan test` lulus **47/47 tes (309 assertions)** dan `php artisan view:cache` berhasil.
+
+## Revisi 6 (12 Desember 2026)
+
+Fix:
+- Mengembalikan ukuran dan jarak menu sidebar **Admin** & **Super Admin** persis seperti versi awal sebelum perubahan Revisi 5 (yang terlalu rapat), tanpa menghapus gaya visual baru.
+- **Admin**: `space-y-2` dan padding item `py-3` dikembalikan. Hasil terukur: tinggi item 52px, jarak antar-item 8px, lebar 221px.
+- **Super Admin**: `space-y-3` dan padding item `py-3` dikembalikan. Hasil terukur: tinggi item 54px, jarak antar-item 12px, lebar 248px.
+- Gaya visual tetap dipertahankan: kotak `rounded`, border hitam, shadow keras, warna aktif khas Admin (kuning) & Super Admin (amber), serta animasi hover `translate(-2px, -2px)` dengan shadow membesar.
+- Sidebar **Siswa** tidak diubah sama sekali.
+- Ketiga file layout/navbar admin & super admin kini identik dengan versi Revisi 4 (`git diff` kosong terhadap commit `2aa0b93`), sehingga jarak, lebar, dan padding kembali seperti semula.
+- Verifikasi computed style: Admin (border 2px, radius 12px, shadow 2px→4px saat hover, geser -2px), Super Admin (border 3px, radius 16px, shadow 2px→4px saat hover, geser -2px).
+- `php artisan test` lulus **47/47 tes (309 assertions)** dan `php artisan view:cache` berhasil.
