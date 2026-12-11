@@ -34,7 +34,7 @@
                     absolute md:static left-0 right-0 top-[calc(100%+16px)] md:top-auto
                     bg-white dark:bg-zinc-900 md:bg-transparent md:dark:bg-transparent
                     rounded-3xl md:rounded-none border-3 md:border-0 border-black dark:border-white
-                    shadow-[6px_6px_0px_#000] dark:shadow-[6px_6px_0px_#fff] md:shadow-none
+                    shadow-[6px_6px_0px_#000] dark:shadow-[6px_6px_0px_#fff] md:shadow-none md:dark:shadow-none
                     p-5 md:p-0 z-50 text-center md:text-left transition-all">
 
                @foreach ($menus as $menu)

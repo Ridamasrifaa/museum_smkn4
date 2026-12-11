@@ -179,3 +179,11 @@ Menerapkan perbaikan untuk temuan **Critical & High** pada `report.md` tanpa men
 - **H-06 (IDOR lintas jurusan):** menambahkan trait `ScopesByJurusan`. Admin Jurusan hanya bisa melihat/mengubah/menghapus karya, siswa, dan kode undangan sesuai jurusannya; Super Admin tetap bisa mengakses semua. Dashboard admin ikut dibatasi per jurusan.
 - **Test:** menambahkan `tests/Feature/SecurityHardeningTest.php` (19 tes) yang mencakup blokir siswa dari `/admin/*`, pembatasan jurusan, email unik, alur Google + kode undangan, blokir password akun Google, rendering aman modal karya, dan rate limit login.
 - **Verifikasi:** `php artisan test` lulus **47/47 tes (309 assertions)**; seluruh file PHP yang diubah lolos `php -l`; `php artisan route:list` menampilkan middleware `auth` + `admin` pada route admin dan `throttle:user-action` pada komentar/like.
+
+## Revisi 3 (12 Desember 2026)
+
+Fix:
+- Garis bawah (underline) menu navbar di mode gelap tidak lagi terlihat menyambung. Penyebabnya: container menu `#navLinks` memakai shadow putih khusus mobile (`dark:shadow-[6px_6px_0px_#fff]`) yang seharusnya dimatikan di desktop lewat `md:shadow-none`. Karena aturan `dark:` di Tailwind keluar **setelah** aturan `md:` di stylesheet, shadow putih tetap tampil di desktop saat mode gelap sehingga membentuk satu garis panjang di bawah menu Beranda/Karya/Artikel/Tentang.
+- Menambahkan `md:dark:shadow-none` pada `resources/views/partials/navbar.blade.php` agar shadow mobile benar-benar hilang di desktop pada mode gelap. Tampilan light mode dan dropdown mobile tidak berubah.
+- Verifikasi visual dengan render headless (1366x768) di halaman `/`, `/karya`, `/artikel`, dan `/tentang` mode gelap: kini hanya ada satu underline rapi di bawah menu aktif, tanpa garis menyambung.
+- `php artisan test` lulus **47/47 tes (309 assertions)** dan `php artisan view:cache` berhasil.
