@@ -35,18 +35,23 @@ Route::get('/', [PublicController::class, 'index']);
 
 // Auth Login & Register
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Auth Google
-Route::get('/auth/google', [GoogleController::class, 'redirectToGoogle'])->name('google.login');
-Route::get('/auth/google/callback', [GoogleController::class, 'handleGoogleCallback']);
+Route::get('/auth/google', [GoogleController::class, 'redirectToGoogle'])
+    ->middleware('throttle:oauth')
+    ->name('google.login');
+Route::get('/auth/google/callback', [GoogleController::class, 'handleGoogleCallback'])
+    ->middleware('throttle:oauth');
 
 // Auth Kode Undangan
 Route::get('/auth/kode-undangan', [AuthController::class, 'showKodeUndangan'])->name('auth.kode-undangan');
-Route::post('/auth/kode-undangan', [AuthController::class, 'submitKodeUndangan'])->name('auth.kode-undangan.submit');
+Route::post('/auth/kode-undangan', [AuthController::class, 'submitKodeUndangan'])
+    ->middleware('throttle:invitation')
+    ->name('auth.kode-undangan.submit');
 
 // Jembatan untuk tamu
 Route::get('/login-dulu', function (Request $request) {
@@ -62,7 +67,8 @@ Route::get('/login-dulu', function (Request $request) {
 // Public Karya, Artikel & Detail Project
 Route::get('/karya', [KaryaController::class, 'index']);
 Route::get('/project/{project}', [KaryaController::class, 'show'])->name('project.detail');
-Route::post('/project/{project}/like', [InteractionController::class, 'toggleLike']);
+Route::post('/project/{project}/like', [InteractionController::class, 'toggleLike'])
+    ->middleware('throttle:user-action');
 Route::get('/artikel', [ArticlePageController::class, 'index'])->name('artikel.index');
 Route::get('/artikel/{slug}', [ArticlePageController::class, 'show'])->name('artikel.show');
 
@@ -96,40 +102,49 @@ Route::middleware('auth')->group(function () {
     Route::put('/siswa/profil', [ProfilController::class, 'update'])->name('siswa.profil.update');
 
     // ==================== ROUTE ADMIN JURUSAN ====================
-    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index']);
-    
-    // Kode Undangan (Resource Route)
-    Route::resource('admin/kode-undangan', AdminInvitationCodeController::class)
-        ->parameters(['kode-undangan' => 'kodeUndangan'])
-        ->names('admin.kode-undangan');
+    // Hanya role 0 (Super Admin) & role 1 (Admin) yang boleh masuk.
+    // Siswa (role 2) akan mendapat 403 dari middleware "admin".
+    Route::middleware('admin')->group(function () {
+        Route::get('/admin/dashboard', [AdminDashboardController::class, 'index']);
 
-    // Manajemen Karya Siswa
-    Route::get('/admin/karya', [AdminProjectController::class, 'index']);
-    Route::get('/admin/karya/{project}', [AdminProjectController::class, 'show']);
-    Route::put('/admin/karya/{project}/update-status', [AdminProjectController::class, 'updateStatus']);
-    Route::delete('/admin/karya/{project}', [AdminProjectController::class, 'destroy']);
+        // Kode Undangan (Resource Route)
+        Route::resource('admin/kode-undangan', AdminInvitationCodeController::class)
+            ->parameters(['kode-undangan' => 'kodeUndangan'])
+            ->names('admin.kode-undangan');
 
-    // Manajemen Data Siswa
-    Route::get('/admin/siswa', [AdminSiswaController::class, 'index']);
-    Route::put('/admin/siswa/{user}/update', [AdminSiswaController::class, 'update']);
-    Route::delete('/admin/siswa/{user}', [AdminSiswaController::class, 'destroy']);
+        // Manajemen Karya Siswa
+        Route::get('/admin/karya', [AdminProjectController::class, 'index']);
+        Route::get('/admin/karya/{project}', [AdminProjectController::class, 'show']);
+        Route::put('/admin/karya/{project}/update-status', [AdminProjectController::class, 'updateStatus']);
+        Route::delete('/admin/karya/{project}', [AdminProjectController::class, 'destroy']);
 
-    // Manajemen Kategori
-    Route::resource('admin/kategori', AdminCategoryController::class);
+        // Manajemen Data Siswa
+        Route::get('/admin/siswa', [AdminSiswaController::class, 'index']);
+        Route::put('/admin/siswa/{user}/update', [AdminSiswaController::class, 'update']);
+        Route::delete('/admin/siswa/{user}', [AdminSiswaController::class, 'destroy']);
 
-    // Manajemen Artikel
-    Route::get('/admin/artikel', [ArticleController::class, 'index']);
-    Route::resource('admin/articles', ArticleController::class);
+        // Manajemen Kategori
+        Route::resource('admin/kategori', AdminCategoryController::class);
 
-    // Profil Admin
-    Route::get('/admin/profile', [AdminProfileController::class, 'edit'])->name('admin.profile.edit');
-    Route::put('/admin/profile', [AdminProfileController::class, 'update'])->name('admin.profile.update');
+        // Manajemen Artikel
+        Route::get('/admin/artikel', [ArticleController::class, 'index']);
+        Route::resource('admin/articles', ArticleController::class);
+
+        // Profil Admin
+        Route::get('/admin/profile', [AdminProfileController::class, 'edit'])->name('admin.profile.edit');
+        Route::put('/admin/profile', [AdminProfileController::class, 'update'])->name('admin.profile.update');
+    });
 
     // ==================== KOMENTAR ====================
-    Route::post('/project/{project}/comment', [KaryaController::class, 'comment']);
-Route::put('/project/{project}/comment/{comment}', [KaryaController::class, 'updateComment']);
-Route::delete('/project/{project}/comment/{comment}', [KaryaController::class, 'deleteComment']);
-    Route::post('/artikel/{article}/comment', [ArticlePageController::class, 'storeComment'])->name('artikel.comment');
+    Route::post('/project/{project}/comment', [KaryaController::class, 'comment'])
+        ->middleware('throttle:user-action');
+    Route::put('/project/{project}/comment/{comment}', [KaryaController::class, 'updateComment'])
+        ->middleware('throttle:user-action');
+    Route::delete('/project/{project}/comment/{comment}', [KaryaController::class, 'deleteComment'])
+        ->middleware('throttle:user-action');
+    Route::post('/artikel/{article}/comment', [ArticlePageController::class, 'storeComment'])
+        ->middleware('throttle:user-action')
+        ->name('artikel.comment');
 });
 
 // ==================== SUPER ADMIN ONLY ====================

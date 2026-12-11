@@ -31,13 +31,13 @@
     @endphp
 
     {{-- Isi Halaman --}}
-    <div class="flex-1 p-6 md:p-10 overflow-y-auto">
+    <div class="flex-1 p-4 sm:p-6 md:p-10 overflow-y-auto">
         <div class="max-w-3xl mx-auto">
 
             {{-- Tombol Kembali --}}
             <div class="mb-6">
                 <a href="{{ url('/siswa/karya') }}"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-white text-slate-800 text-sm font-extrabold rounded-xl neo-border neo-shadow-sm neo-btn">
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-white text-slate-800 text-xs sm:text-sm font-extrabold rounded-xl neo-border neo-shadow-sm neo-btn">
                     ← Kembali ke Daftar Karya
                 </a>
             </div>
@@ -48,34 +48,34 @@
                 {{-- Loading Screen --}}
                 <div id="loading-content"
                     class="absolute inset-0 bg-white/95 z-40 flex flex-col items-center justify-center transition-opacity duration-300 ease-out">
-                    <div class="flex items-center gap-3 bg-[#E0E7FF] px-6 py-3 rounded-xl neo-border neo-shadow-sm">
+                    <div class="flex items-center gap-3 bg-[#E0E7FF] px-4 sm:px-6 py-3 rounded-xl neo-border neo-shadow-sm">
                         <div class="w-5 h-5 border-3 border-slate-900 border-t-transparent rounded-full animate-spin"></div>
                         <p class="text-slate-900 font-black text-sm tracking-wide">Memuat detail karya...</p>
                     </div>
                 </div>
 
                 {{-- Header Card --}}
-                <div class="px-6 py-5 border-b-[3px] border-slate-900 bg-[#FEF3C7]">
-                    <h2 class="text-xl font-black text-slate-900">Detail Informasi Karya</h2>
+                <div class="px-4 sm:px-6 py-4 sm:py-5 border-b-[3px] border-slate-900 bg-[#FEF3C7]">
+                    <h2 class="text-lg sm:text-xl font-black text-slate-900">Detail Informasi Karya</h2>
                     <p class="text-xs font-extrabold text-slate-700 mt-1">Berikut rincian data project beserta umpan balik dari admin.</p>
                 </div>
 
                 {{-- Table Detail --}}
-                <div class="p-6">
+                <div class="p-4 sm:p-6">
                     <div class="overflow-hidden neo-border rounded-xl">
-                        <table class="w-full text-sm text-left">
+                        <table class="w-full text-xs sm:text-sm text-left">
                             <tbody class="divide-y-[3px] divide-slate-900 font-bold">
 
                                 {{-- Judul Karya --}}
                                 <tr class="bg-white">
-                                    <td class="px-6 py-4 font-black text-slate-900 w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900">Judul Karya</td>
-                                    <td class="px-6 py-4 text-slate-900 font-extrabold">{{ $project->title }}</td>
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 font-black text-slate-900 w-[38%] sm:w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900 text-xs sm:text-sm leading-snug">Judul Karya</td>
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 text-slate-900 font-extrabold break-words">{{ $project->title }}</td>
                                 </tr>
 
                                 {{-- Jurusan --}}
                                 <tr class="bg-white">
-                                    <td class="px-6 py-4 font-black text-slate-900 w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900">Jurusan</td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 font-black text-slate-900 w-[38%] sm:w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900 text-xs sm:text-sm leading-snug">Jurusan</td>
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4">
                                         <span class="px-3 py-1 bg-[#818CF8] text-white rounded-full text-xs font-black neo-border">
                                             {{ $project->jurusan ?? '-' }}
                                         </span>
@@ -84,27 +84,27 @@
 
                                 {{-- Teknologi / Alat --}}
                                 <tr class="bg-white">
-                                    <td class="px-6 py-4 font-black text-slate-900 w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900">Teknologi / Alat</td>
-                                    <td class="px-6 py-4 text-slate-800 font-extrabold">{{ $project->technology_stack ?? '-' }}</td>
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 font-black text-slate-900 w-[38%] sm:w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900 text-xs sm:text-sm leading-snug">Teknologi / Alat</td>
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 text-slate-800 font-extrabold break-words">{{ $project->technology_stack ?? '-' }}</td>
                                 </tr>
 
                                 {{-- Deskripsi --}}
                                 <tr class="bg-white">
-                                    <td class="px-6 py-4 font-black text-slate-900 w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900">Deskripsi</td>
-                                    <td class="px-6 py-4 leading-relaxed text-slate-800">{{ $project->description }}</td>
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 font-black text-slate-900 w-[38%] sm:w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900 text-xs sm:text-sm leading-snug">Deskripsi</td>
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 leading-relaxed text-slate-800 break-words">{{ $project->description }}</td>
                                 </tr>
 
                                 {{-- URL Project --}}
                                 <tr class="bg-white">
-                                    <td class="px-6 py-4 font-black text-slate-900 w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900">URL Project</td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 font-black text-slate-900 w-[38%] sm:w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900 text-xs sm:text-sm leading-snug">URL Project</td>
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4">
                                         @if ($project->live_link)
                                             <a href="{{ $project->live_link }}" target="_blank" rel="noopener"
-                                                class="text-indigo-600 hover:text-indigo-800 font-extrabold underline inline-flex items-center gap-1 break-all">
+                                                class="text-indigo-600 hover:text-indigo-800 font-extrabold underline inline-flex items-center gap-1 break-all text-xs sm:text-sm">
                                                 {{ $project->live_link }} ↗
                                             </a>
                                         @else
-                                            <span class="text-slate-500 font-bold">Tidak ada link</span>
+                                            <span class="text-slate-500 font-bold text-xs sm:text-sm">Tidak ada link</span>
                                         @endif
                                     </td>
                                 </tr>
@@ -112,15 +112,15 @@
                                 {{-- URL GitHub (khusus PPLG) --}}
                                 @if ($isPplg)
                                     <tr class="bg-white">
-                                        <td class="px-6 py-4 font-black text-slate-900 w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900">URL GitHub</td>
-                                        <td class="px-6 py-4">
+                                        <td class="px-3 sm:px-6 py-3 sm:py-4 font-black text-slate-900 w-[38%] sm:w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900 text-xs sm:text-sm leading-snug">URL GitHub</td>
+                                        <td class="px-3 sm:px-6 py-3 sm:py-4">
                                             @if ($project->github_link)
                                                 <a href="{{ $project->github_link }}" target="_blank" rel="noopener"
-                                                    class="text-indigo-600 hover:text-indigo-800 font-extrabold underline inline-flex items-center gap-1 break-all">
+                                                    class="text-indigo-600 hover:text-indigo-800 font-extrabold underline inline-flex items-center gap-1 break-all text-xs sm:text-sm">
                                                     {{ $project->github_link }} ↗
                                                 </a>
                                             @else
-                                                <span class="text-slate-500 font-bold">Belum diisi</span>
+                                                <span class="text-slate-500 font-bold text-xs sm:text-sm">Belum diisi</span>
                                             @endif
                                         </td>
                                     </tr>
@@ -128,40 +128,40 @@
 
                                 {{-- Dokumentasi Project --}}
                                 <tr class="bg-white">
-                                    <td class="px-6 py-4 font-black text-slate-900 w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900">Dokumentasi Project</td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 font-black text-slate-900 w-[38%] sm:w-1/3 bg-[#F1F5F9] border-r-[3px] border-slate-900 text-xs sm:text-sm leading-snug">Dokumentasi Project</td>
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4">
                                         @if ($project->file_path)
                                             <div class="relative inline-block">
                                                 <img src="{{ asset('storage/' . $project->file_path) }}" alt="Dokumentasi"
-                                                    class="w-36 h-24 rounded-xl object-cover neo-border neo-shadow-sm cursor-pointer hover:opacity-90 transition-all neo-btn"
+                                                    class="w-28 sm:w-36 h-20 sm:h-24 rounded-xl object-cover neo-border neo-shadow-sm cursor-pointer hover:opacity-90 transition-all neo-btn"
                                                     onclick="openModal(this.src)">
                                             </div>
                                         @else
-                                            <span class="text-slate-500 font-bold">-</span>
+                                            <span class="text-slate-500 font-bold text-xs sm:text-sm">-</span>
                                         @endif
                                     </td>
                                 </tr>
 
                                 {{-- Catatan / Alasan Admin --}}
                                 <tr class="{{ $note['row'] }}">
-                                    <td class="px-6 py-4 font-black w-1/3 border-r-[3px] border-slate-900 {{ $note['label'] }}">Catatan / Alasan Admin</td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 font-black w-[38%] sm:w-1/3 border-r-[3px] border-slate-900 {{ $note['label'] }} text-xs sm:text-sm leading-snug break-words">Catatan / Alasan Admin</td>
+                                    <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm">
                                         @if ($project->status == 'approved')
-                                            <p class="{{ $note['text'] }} font-bold leading-relaxed">
+                                            <p class="{{ $note['text'] }} font-bold leading-relaxed break-words">
                                                 "{{ $project->approval_note ?? 'Project telah disetujui.' }}"
                                             </p>
                                         @elseif ($project->status == 'rejected')
-                                            <p class="{{ $note['text'] }} font-bold leading-relaxed">
+                                            <p class="{{ $note['text'] }} font-bold leading-relaxed break-words">
                                                 "{{ $project->rejection_reason }}"
                                             </p>
                                         @else
-                                            <p class="{{ $note['text'] }} font-bold leading-relaxed">
+                                            <p class="{{ $note['text'] }} font-bold leading-relaxed break-words">
                                                 Project masih menunggu review admin.
                                             </p>
                                         @endif
 
                                         @if ($project->reviewer)
-                                            <span class="inline-block mt-3 text-xs px-3 py-1 rounded-full font-black neo-border {{ $note['badge'] }}">
+                                            <span class="inline-block mt-3 text-[11px] sm:text-xs px-3 py-1.5 rounded-lg font-black neo-border {{ $note['badge'] }} leading-snug break-words">
                                                 Dikirim oleh: {{ $project->reviewer->name }}
                                             </span>
                                         @endif

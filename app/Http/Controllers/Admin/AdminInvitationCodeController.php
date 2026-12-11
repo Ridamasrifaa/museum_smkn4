@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Concerns\ScopesByJurusan;
 use App\Models\InvitationCode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,9 +12,16 @@ use App\Services\MuseumCache;
 
 class AdminInvitationCodeController extends Controller
 {
+    use ScopesByJurusan;
+
     public function index()
     {
-        $codes = InvitationCode::latest()->get();
+        // Admin Jurusan hanya melihat kode undangan jurusannya.
+        // Super Admin melihat semua.
+        $codes = $this->scopeJurusan(InvitationCode::query())
+            ->latest()
+            ->get();
+
         return view('admin.kode-undangan', compact('codes'));
     }
 
@@ -38,6 +46,14 @@ class AdminInvitationCodeController extends Controller
         $validated['used_count'] = 0;
         $validated['created_by'] = Auth::id();
 
+        // Admin Jurusan hanya boleh membuat kode untuk jurusannya sendiri.
+        if (! $this->isSuperAdmin()) {
+            $jurusan = $this->currentAdmin()->jurusan;
+            abort_if($jurusan === null, 403, 'Akun admin belum memiliki jurusan.');
+
+            $validated['jurusan'] = $jurusan;
+        }
+
         InvitationCode::create($validated);
 
         MuseumCache::flush('stat');
@@ -58,6 +74,8 @@ class AdminInvitationCodeController extends Controller
 
     public function update(Request $request, InvitationCode $kodeUndangan)
     {
+        $this->authorizeJurusan($kodeUndangan->jurusan);
+
         $validated = $request->validate([
             'code' => [
                 'required', 'string', 'max:255',
@@ -73,6 +91,14 @@ class AdminInvitationCodeController extends Controller
 
         $validated['is_active'] = $request->boolean('is_active');
 
+        // Admin Jurusan tidak boleh memindahkan kode ke jurusan lain.
+        if (! $this->isSuperAdmin()) {
+            $jurusan = $this->currentAdmin()->jurusan;
+            abort_if($jurusan === null, 403, 'Akun admin belum memiliki jurusan.');
+
+            $validated['jurusan'] = $jurusan;
+        }
+
         $kodeUndangan->update($validated);
 
         MuseumCache::flush('stat');
@@ -83,6 +109,8 @@ class AdminInvitationCodeController extends Controller
 
     public function destroy(InvitationCode $kodeUndangan)
     {
+        $this->authorizeJurusan($kodeUndangan->jurusan);
+
         $kodeUndangan->delete();
 
         MuseumCache::flush('stat');

@@ -138,6 +138,16 @@ class AuthController extends Controller
 
         $googleUser = session('google_user');
 
+        // Cegah bentrok email bila akun manual/akun lain sudah memakai email ini.
+        if (User::where('email', $googleUser['email'])->exists()
+            || User::where('google_id', $googleUser['google_id'])->exists()) {
+            session()->forget('google_user');
+
+            throw ValidationException::withMessages([
+                'kode_unik' => 'Email Google ini sudah terdaftar. Silakan login.',
+            ]);
+        }
+
         $user = DB::transaction(function () use ($googleUser, $invitationCode) {
             $user = User::create([
                 'google_id'          => $googleUser['google_id'],

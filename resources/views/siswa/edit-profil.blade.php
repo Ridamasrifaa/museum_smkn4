@@ -128,20 +128,24 @@
                         @enderror
                     </div>
 
-                    {{-- Ganti Password digabung dalam panel yang sama --}}
-                    <div class="md:col-span-2">
-                        <label for="password" class="block text-sm font-black text-slate-900 mb-1.5">Password Baru (opsional)</label>
-                        <input type="password" name="password" id="password" placeholder="Kosongkan jika tidak ingin ganti"
-                            class="{{ $input }}">
-                        @error('password')
-                            <p class="mt-1 text-xs font-extrabold text-rose-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div class="md:col-span-2">
-                        <label for="password_confirmation" class="block text-sm font-black text-slate-900 mb-1.5">Konfirmasi Password</label>
-                        <input type="password" name="password_confirmation" id="password_confirmation" placeholder="Ulangi password baru"
-                            class="{{ $input }}">
-                    </div>
+                    {{-- Ganti Password digabung dalam panel yang sama.
+                         Disembunyikan untuk akun Google (password null) karena
+                         backend juga memblokir perubahan password akun Google. --}}
+                    @unless($user->google_id && $user->password === null)
+                        <div class="md:col-span-2">
+                            <label for="password" class="block text-sm font-black text-slate-900 mb-1.5">Password Baru (opsional)</label>
+                            <input type="password" name="password" id="password" placeholder="Kosongkan jika tidak ingin ganti"
+                                class="{{ $input }}">
+                            @error('password')
+                                <p class="mt-1 text-xs font-extrabold text-rose-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="password_confirmation" class="block text-sm font-black text-slate-900 mb-1.5">Konfirmasi Password</label>
+                            <input type="password" name="password_confirmation" id="password_confirmation" placeholder="Ulangi password baru"
+                                class="{{ $input }}">
+                        </div>
+                    @endunless
 
                 </div>
 

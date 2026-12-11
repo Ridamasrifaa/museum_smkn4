@@ -18,7 +18,7 @@ class AdminDashboardController extends Controller
         $siswaQuery = User::where('role', 2); // Role 2 = Siswa
 
         // Filter Jurusan jika BUKAN Super Admin
-        if (!$user->isSuperAdmin() && $user->jurusan) {
+        if (!$user->isSuperAdmin()) {
             $projectQuery->where('jurusan', $user->jurusan);
             $siswaQuery->where('jurusan', $user->jurusan);
         }

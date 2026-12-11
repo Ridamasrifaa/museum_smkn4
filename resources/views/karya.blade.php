@@ -250,41 +250,88 @@
             if (modalTahun) modalTahun.textContent = d.tahun || "";
             if (modalTech) modalTech.textContent = d.tech || "";
 
+            // Hanya izinkan URL http/https agar data pengguna tidak bisa
+            // disisipkan sebagai "javascript:" atau skema berbahaya lain.
+            const safeUrl = function (value) {
+                if (!value) return "";
+                try {
+                    const url = new URL(value, window.location.origin);
+                    return (url.protocol === "http:" || url.protocol === "https:") ? url.href : "";
+                } catch (e) {
+                    return "";
+                }
+            };
+
             // Action Buttons
             const actionContainer = document.getElementById("actionButtonsContainer");
             if (actionContainer) {
-                actionContainer.innerHTML = "";
+                actionContainer.replaceChildren();
                 let hasButton = false;
 
-                if (d.live && d.live.trim() !== "") {
+                const liveUrl = safeUrl((d.live || "").trim());
+                if (liveUrl) {
                     hasButton = true;
-                    actionContainer.innerHTML += `<a href="${d.live}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 bg-yellow-300 hover:bg-yellow-400 text-zinc-900 font-black text-xs rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] text-center transition">Live Demo</a>`;
+                    const liveLink = document.createElement("a");
+                    liveLink.href = liveUrl;
+                    liveLink.target = "_blank";
+                    liveLink.rel = "noopener noreferrer";
+                    liveLink.className = "flex-1 py-2.5 bg-yellow-300 hover:bg-yellow-400 text-zinc-900 font-black text-xs rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#000] text-center transition";
+                    liveLink.textContent = "Live Demo";
+                    actionContainer.append(liveLink);
                 }
-                if (d.github && d.github.trim() !== "") {
+
+                const githubUrl = safeUrl((d.github || "").trim());
+                if (githubUrl) {
                     hasButton = true;
                     const isPplg = (d.category || "").trim().toUpperCase() === "PPLG";
                     const label = isPplg ? "GitHub" : "Link Lainnya";
-                    const icon = isPplg ? GITHUB_ICON_SVG : "";
-                    actionContainer.innerHTML += `<a href="${d.github}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-black text-xs rounded-xl border-2 border-zinc-900 dark:border-zinc-100 shadow-[2px_2px_0px_#000] text-center transition inline-flex items-center justify-center">${icon}${label}</a>`;
+                    const repoLink = document.createElement("a");
+                    repoLink.href = githubUrl;
+                    repoLink.target = "_blank";
+                    repoLink.rel = "noopener noreferrer";
+                    repoLink.className = "flex-1 py-2.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-black text-xs rounded-xl border-2 border-zinc-900 dark:border-zinc-100 shadow-[2px_2px_0px_#000] text-center transition inline-flex items-center justify-center";
+                    if (isPplg) {
+                        // GITHUB_ICON_SVG adalah konstanta internal, bukan input pengguna.
+                        repoLink.insertAdjacentHTML("afterbegin", GITHUB_ICON_SVG);
+                    }
+                    repoLink.append(document.createTextNode(label));
+                    actionContainer.append(repoLink);
                 }
                 actionContainer.classList.toggle("hidden", !hasButton);
             }
 
             const mediaPreview = document.getElementById("modalMediaPreview");
             if (mediaPreview) {
+                mediaPreview.replaceChildren();
                 if (d.filePath) {
-                    mediaPreview.innerHTML = `<img src="${d.filePath}" alt="${d.title}" class="w-full h-full object-cover" />`;
-                } else if (d.live) {
-                    mediaPreview.innerHTML = `<iframe src="${d.live}" class="w-full h-full border-0" loading="lazy"></iframe>`;
+                    const img = document.createElement("img");
+                    img.src = d.filePath;
+                    img.alt = d.title || "";
+                    img.className = "w-full h-full object-cover";
+                    mediaPreview.append(img);
+                } else if (safeUrl((d.live || "").trim())) {
+                    const iframe = document.createElement("iframe");
+                    iframe.src = safeUrl(d.live.trim());
+                    iframe.className = "w-full h-full border-0";
+                    iframe.loading = "lazy";
+                    mediaPreview.append(iframe);
                 } else {
-                    mediaPreview.innerHTML = `<span class="text-xs font-bold text-zinc-400">Tidak ada preview media</span>`;
+                    const emptyState = document.createElement("span");
+                    emptyState.className = "text-xs font-bold text-zinc-400";
+                    emptyState.textContent = "Tidak ada preview media";
+                    mediaPreview.append(emptyState);
                 }
             }
 
             const modalAvatar = document.getElementById("modalAvatar");
             if (modalAvatar) {
                 if (d.avatar && d.avatar.trim() !== "") {
-                    modalAvatar.innerHTML = `<img src="${d.avatar}" alt="${d.siswa}" class="w-full h-full object-cover" />`;
+                    modalAvatar.replaceChildren();
+                    const img = document.createElement("img");
+                    img.src = d.avatar;
+                    img.alt = d.siswa || "";
+                    img.className = "w-full h-full object-cover";
+                    modalAvatar.append(img);
                 } else {
                     modalAvatar.textContent = d.avatarLetter || (d.siswa ? d.siswa.charAt(0).toUpperCase() : "U");
                 }
@@ -292,11 +339,19 @@
 
             const siswaContainer = document.getElementById("modalSiswaContainer");
             if (siswaContainer) {
-                if (d.id && d.id.trim() !== "") {
-                    siswaContainer.innerHTML = `<a href="/u/${d.id}" class="font-black text-xs text-sky-600 dark:text-sky-400 hover:underline">${d.siswa || "-"}</a>`;
+                siswaContainer.replaceChildren();
+                const hasProfile = d.id && d.id.trim() !== "";
+                const siswaEl = document.createElement(hasProfile ? "a" : "p");
+
+                if (hasProfile) {
+                    siswaEl.href = "/u/" + encodeURIComponent(d.id.trim());
+                    siswaEl.className = "font-black text-xs text-sky-600 dark:text-sky-400 hover:underline";
                 } else {
-                    siswaContainer.innerHTML = `<p class="font-black text-xs text-zinc-900 dark:text-white">${d.siswa || "-"}</p>`;
+                    siswaEl.className = "font-black text-xs text-zinc-900 dark:text-white";
                 }
+
+                siswaEl.textContent = d.siswa || "-";
+                siswaContainer.append(siswaEl);
             }
 
             const modalBiodata = document.getElementById("modalBiodata");

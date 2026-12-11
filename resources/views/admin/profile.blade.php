@@ -70,28 +70,31 @@
 
             </div>
 
-            <hr class="border-gray-100 my-4">
+            {{-- Ganti password disembunyikan untuk akun Google (password null). --}}
+            @unless($user->google_id && $user->password === null)
+                <hr class="border-gray-100 my-4">
 
-            <div class="space-y-4">
-                <h3 class="text-md font-bold text-gray-800">Ganti Password (Opsional)</h3>
-                <p class="text-xs text-gray-500">Kosongkan kolom password di bawah ini jika tidak ingin mengubah password akun.</p>
+                <div class="space-y-4">
+                    <h3 class="text-md font-bold text-gray-800">Ganti Password (Opsional)</h3>
+                    <p class="text-xs text-gray-500">Kosongkan kolom password di bawah ini jika tidak ingin mengubah password akun.</p>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {{-- PASSWORD BARU --}}
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Password Baru</label>
-                        <input type="password" name="password" placeholder="Minimal 6 karakter"
-                            class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
-                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {{-- PASSWORD BARU --}}
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Password Baru</label>
+                            <input type="password" name="password" placeholder="Minimal 6 karakter"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                        </div>
 
-                    {{-- KONFIRMASI PASSWORD --}}
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Konfirmasi Password Baru</label>
-                        <input type="password" name="password_confirmation" placeholder="Ulangi password baru"
-                            class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                        {{-- KONFIRMASI PASSWORD --}}
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Konfirmasi Password Baru</label>
+                            <input type="password" name="password_confirmation" placeholder="Ulangi password baru"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                        </div>
                     </div>
                 </div>
-            </div>
+            @endunless
 
             <div class="flex justify-end pt-4">
                 <button type="submit" 

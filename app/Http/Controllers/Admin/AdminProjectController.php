@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Concerns\ScopesByJurusan;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,14 +12,17 @@ use App\Services\MuseumCache;
 
 class AdminProjectController extends Controller
 {
+    use ScopesByJurusan;
+
     public function index(Request $request)
     {
         $search = $request->search;
         $user = Auth::user();
 
         $projects = Project::with('user')
-            // Filter Jurusan: Jika BUKAN Super Admin, filter berdasarkan jurusan Admin
-            ->when(!$user->isSuperAdmin() && $user->jurusan, function ($query) use ($user) {
+            // Filter Jurusan: Admin Jurusan hanya melihat karya jurusannya.
+            // Super Admin melihat semua.
+            ->when(!$user->isSuperAdmin(), function ($query) use ($user) {
                 $query->where('jurusan', $user->jurusan);
             })
             // Filter Pencarian
@@ -40,6 +44,8 @@ class AdminProjectController extends Controller
 
     public function updateStatus(Request $request, Project $project)
     {
+        $this->authorizeJurusan($project->jurusan);
+
         $request->validate([
             'status' => 'required|in:approved,rejected',
             'catatan' => 'nullable|string'
@@ -72,11 +78,15 @@ class AdminProjectController extends Controller
 
     public function show(Project $project)
     {
+        $this->authorizeJurusan($project->jurusan);
+
         return view('admin.detail-karya', compact('project'));
     }
 
     public function destroy(Project $project)
     {
+        $this->authorizeJurusan($project->jurusan);
+
         if ($project->file_path) {
             Storage::disk('public')->delete($project->file_path);
         }

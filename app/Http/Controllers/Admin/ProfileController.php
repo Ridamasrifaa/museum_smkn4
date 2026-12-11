@@ -19,6 +19,13 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
+        // Akun Google (google_id terisi, password null) tidak boleh mengatur password.
+        if ($user->google_id && $user->password === null && $request->filled('password')) {
+            return back()->withErrors([
+                'password' => 'Akun Google tidak dapat mengatur password. Silakan gunakan login Google.',
+            ]);
+        }
+
         $request->validate([
             'name'                  => 'required|string|max:255',
             'email'                 => 'required|email|unique:users,email,' . $user->id,

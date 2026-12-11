@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class ProfilController extends Controller
 {
@@ -47,6 +48,14 @@ class ProfilController extends Controller
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
+
+        // Akun yang mendaftar lewat Google (google_id terisi, password null)
+        // tidak boleh mengatur password dari halaman profil.
+        if ($user->google_id && $user->password === null && $request->filled('password')) {
+            throw ValidationException::withMessages([
+                'password' => 'Akun Google tidak dapat mengatur password. Silakan gunakan login Google.',
+            ]);
+        }
 
         $validated = $request->validate([
             'name'         => 'required|string|max:255',

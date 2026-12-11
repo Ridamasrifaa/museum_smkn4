@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Concerns\ScopesByJurusan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use App\Services\MuseumCache;
 
 class AdminSiswaController extends Controller
 {
+    use ScopesByJurusan;
+
     public function index(Request $request)
     {
         $search = $request->search;
@@ -17,7 +21,7 @@ class AdminSiswaController extends Controller
 
         $query = User::where('role', 2)
             ->with('invitationCode')
-            ->when(!$admin->isSuperAdmin() && $admin->jurusan, function ($q) use ($admin) {
+            ->when(!$admin->isSuperAdmin(), function ($q) use ($admin) {
                 $q->where('jurusan', $admin->jurusan);
             })
             ->when($search, function ($query) use ($search) {
@@ -39,10 +43,19 @@ class AdminSiswaController extends Controller
 
     public function update(Request $request, User $user)
     {
+        // Endpoint ini hanya untuk data siswa, bukan admin/superadmin.
+        abort_unless($user->isSiswa(), 404);
+
+        // Admin Jurusan hanya boleh mengubah siswa jurusannya sendiri.
+        $this->authorizeJurusan($user->jurusan);
+
         $request->validate([
-            'name' => 'required',
-            'kelas' => 'required',
-            'email' => 'required|email',
+            'name' => 'required|string|max:255',
+            'kelas' => 'required|string|max:255',
+            'email' => [
+                'required', 'email', 'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
         ]);
 
         $user->update([
@@ -58,6 +71,12 @@ class AdminSiswaController extends Controller
 
     public function destroy(User $user)
     {
+        // Endpoint ini hanya untuk data siswa, bukan admin/superadmin.
+        abort_unless($user->isSiswa(), 404);
+
+        // Admin Jurusan hanya boleh menghapus siswa jurusannya sendiri.
+        $this->authorizeJurusan($user->jurusan);
+
         $user->delete();
 
         MuseumCache::flush('stat');
