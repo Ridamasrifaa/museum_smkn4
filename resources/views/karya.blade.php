@@ -126,7 +126,7 @@
                         data-kelas="{{ $karya->user->kelas_label ?? '-' }}"
                         data-jurusan-siswa="{{ $karya->user->jurusan ?? '-' }}"
                         data-angkatan="{{ $karya->user->angkatan ?? '-' }}"
-                        data-tahun="{{ $karya->created_at ? $karya->created_at->format('Y') : '-' }}"
+                        data-dikirim="{{ $karya->created_at ? $karya->created_at->translatedFormat('d F Y') : '-' }}"
                         data-tech="{{ $karya->technology_stack ?? '-' }}"
                         data-live="{{ $karya->live_link ?? '' }}"
                         data-github="{{ $karya->github_link ?? '' }}"
@@ -199,8 +199,8 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div class="bg-zinc-100 dark:bg-zinc-800 p-3 rounded-xl border-2 border-zinc-900 dark:border-zinc-100">
-                        <p class="text-[10px] text-zinc-500 font-black uppercase">Tahun</p>
-                        <p id="modalTahun" class="font-black text-xs text-zinc-900 dark:text-white"></p>
+                        <p class="text-[10px] text-zinc-500 font-black uppercase">Dikirim</p>
+                        <p id="modalDikirim" class="font-black text-xs text-zinc-900 dark:text-white"></p>
                     </div>
                     <div class="bg-zinc-100 dark:bg-zinc-800 p-3 rounded-xl border-2 border-zinc-900 dark:border-zinc-100">
                         <p class="text-[10px] text-zinc-500 font-black uppercase">Teknologi</p>
@@ -240,7 +240,7 @@
             const modalTitle = document.getElementById("modalTitle");
             const modalCategory = document.getElementById("modalCategory");
             const modalDescription = document.getElementById("modalDescription");
-            const modalTahun = document.getElementById("modalTahun");
+            const modalDikirim = document.getElementById("modalDikirim");
             const modalTech = document.getElementById("modalTech");
 
             if (modalTitle) modalTitle.textContent = d.title || "";
@@ -249,7 +249,7 @@
                 modalCategory.className = "badge-custom " + (d.badge || "bg-yellow-300 text-zinc-900");
             }
             if (modalDescription) modalDescription.textContent = d.desc || "";
-            if (modalTahun) modalTahun.textContent = d.tahun || "";
+            if (modalDikirim) modalDikirim.textContent = d.dikirim || "";
             if (modalTech) modalTech.textContent = d.tech || "";
 
             // Hanya izinkan URL http/https agar data pengguna tidak bisa

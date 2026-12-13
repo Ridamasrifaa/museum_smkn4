@@ -243,7 +243,7 @@
                         data-kelas="{{ $project->user->kelas_label ?? '-' }}"
                         data-jurusan-siswa="{{ $project->user->jurusan ?? '-' }}"
                         data-angkatan="{{ $project->user->angkatan ?? '-' }}"
-                        data-tahun="{{ $project->created_at->format('Y') }}"
+                        data-dikirim="{{ $project->created_at?->translatedFormat('d F Y') ?? '-' }}"
                         data-views="{{ $project->views_count }}"
                         data-likes="{{ $project->likes_count }}"
                         data-tech="{{ $project->technology_stack }}"
@@ -361,8 +361,8 @@
                         <p id="modalKategoriDetail" class="font-black text-black dark:text-white text-base"></p>
                     </div>
                     <div class="bg-[#88D498]/30 dark:bg-emerald-900/30 border-3 border-black dark:border-white p-4 rounded-2xl shadow-[4px_4px_0px_#000] dark:shadow-[4px_4px_0px_#fff]">
-                        <p class="text-xs text-black dark:text-zinc-300 font-black mb-1 uppercase tracking-wider">Tahun</p>
-                        <p id="modalTahun" class="font-black text-black dark:text-white text-base"></p>
+                        <p class="text-xs text-black dark:text-zinc-300 font-black mb-1 uppercase tracking-wider">Dikirim</p>
+                        <p id="modalDikirim" class="font-black text-black dark:text-white text-base"></p>
                     </div>
                 </div>
 

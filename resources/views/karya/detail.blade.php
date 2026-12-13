@@ -93,8 +93,8 @@
                 {{-- Info singkat --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="bg-zinc-100 dark:bg-zinc-800 p-3 rounded-xl border-2 border-zinc-900 dark:border-zinc-100">
-                        <p class="text-[10px] text-zinc-500 font-black">Tahun</p>
-                        <p class="font-black text-xs">{{ $project->created_at?->format('d F Y') ?? '-' }}</p>
+                        <p class="text-[10px] text-zinc-500 font-black">Dikirim</p>
+                        <p class="font-black text-xs">{{ $project->created_at?->translatedFormat('d F Y') ?? '-' }}</p>
                     </div>
                     <div class="bg-zinc-100 dark:bg-zinc-800 p-3 rounded-xl border-2 border-zinc-900 dark:border-zinc-100">
                         <p class="text-[10px] text-zinc-500 font-black">Teknologi</p>

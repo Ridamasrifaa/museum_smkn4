@@ -112,7 +112,7 @@
                                 data-live="{{ $liveUrl ?? '' }}"
                                 data-file-path="{{ $fileUrl }}"
                                 data-file-type="{{ $isImage ? 'image' : ($isVideo ? 'video' : '') }}"
-                                data-tahun="{{ $project->created_at->format('Y') }}"
+                                data-dikirim="{{ $project->created_at?->translatedFormat('d F Y') ?? '-' }}"
                                 data-detail-url="{{ route('project.detail', $project->id) }}">
 
                                 <div>
@@ -303,8 +303,8 @@
                 {{-- Info Tambahan --}}
                 <div class="grid grid-cols-2 gap-4">
                     <div class="bg-[#F8FAFC] p-3 rounded-xl neo-border">
-                        <p class="text-xs font-bold text-slate-500 mb-1">Tahun</p>
-                        <p id="profilModalTahun" class="font-black text-slate-900"></p>
+                        <p class="text-xs font-bold text-slate-500 mb-1">Dikirim</p>
+                        <p id="profilModalDikirim" class="font-black text-slate-900"></p>
                     </div>
                     <div class="bg-[#F8FAFC] p-3 rounded-xl neo-border">
                         <p class="text-xs font-bold text-slate-500 mb-1">Teknologi</p>
@@ -364,7 +364,7 @@
             }[j] || 'bg-gray-400 text-white';
             jurusanEl.textContent = d.jurusan || '-';
             jurusanEl.className = 'px-3 py-1 rounded-full text-sm font-black neo-border ' + jurusanColor;
-            $id('profilModalTahun').textContent = d.tahun || '-';
+            $id('profilModalDikirim').textContent = d.dikirim || '-';
             $id('profilModalTech').textContent = d.tech || '-';
 
             const statusEl = $id('profilModalStatus');

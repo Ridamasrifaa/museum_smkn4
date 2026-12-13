@@ -31,7 +31,7 @@ function openModal(card) {
   const modalBiodata = document.getElementById("modalBiodata");
   const modalGuru = document.getElementById("modalGuru");
   const modalKategoriDetail = document.getElementById("modalKategoriDetail");
-  const modalTahun = document.getElementById("modalTahun");
+  const modalDikirim = document.getElementById("modalDikirim");
   const modalTech = document.getElementById("modalTech");
   const modalAvatar = document.getElementById("modalAvatar");
   const liveBtn = document.getElementById("liveBtn");
@@ -52,7 +52,7 @@ function openModal(card) {
   if (modalEvent) modalEvent.textContent = d.event || "-";
   if (modalDescription) modalDescription.textContent = d.desc || "Tidak ada deskripsi.";
   if (modalKategoriDetail) modalKategoriDetail.textContent = d.category || "-";
-  if (modalTahun) modalTahun.textContent = d.tahun || "-";
+  if (modalDikirim) modalDikirim.textContent = d.dikirim || "-";
   if (modalTech) modalTech.textContent = d.tech || "-";
 
   // ===== Avatar (foto atau inisial) =====
