@@ -59,13 +59,17 @@
                         </p>
 
                         <div class="flex justify-end items-center pt-1">
-                            <form action="{{ url('/admin/siswa/' . $siswa->id) }}" method="POST" class="inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" onclick="return confirm('Hapus siswa ini?')" class="px-3.5 py-1.5 bg-red-400 text-black border-2 border-black rounded-xl font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer active:translate-y-0.5">
-                                    Hapus
+                            @if($siswa->isKelasXII())
+                                <button type="button"
+                                    data-delete-url="{{ url('/admin/siswa/' . $siswa->id) }}"
+                                    data-nama="{{ $siswa->name }}"
+                                    onclick="openDeleteSiswaModal(this)"
+                                    class="px-3.5 py-1.5 bg-[#ffcc00] text-black border-2 border-black rounded-xl font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer active:translate-y-0.5">
+                                    Luluskan
                                 </button>
-                            </form>
+                            @else
+                                <span class="text-[11px] font-bold text-gray-500">Hanya kelas XII</span>
+                            @endif
                         </div>
                     </div>
                 @empty
@@ -102,13 +106,17 @@
                                     {{ $siswa->bio ?? '-' }}
                                 </td>
                                 <td class="p-4 text-center">
-                                    <form action="{{ url('/admin/siswa/' . $siswa->id) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" onclick="return confirm('Hapus siswa ini?')" class="px-3.5 py-1.5 bg-red-400 text-black border-2 border-black rounded-xl font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer hover:translate-y-[-1px]">
-                                            Hapus
+                                    @if($siswa->isKelasXII())
+                                        <button type="button"
+                                            data-delete-url="{{ url('/admin/siswa/' . $siswa->id) }}"
+                                            data-nama="{{ $siswa->name }}"
+                                            onclick="openDeleteSiswaModal(this)"
+                                            class="px-3.5 py-1.5 bg-[#ffcc00] text-black border-2 border-black rounded-xl font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer hover:translate-y-[-1px]">
+                                            Luluskan
                                         </button>
-                                    </form>
+                                    @else
+                                        <span class="text-[11px] font-bold text-gray-500">Hanya kelas XII</span>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -131,6 +139,46 @@
             </div>
         </div>
 
+    </div>
+
+    {{-- MODAL POP-UP LULUSKAN SISWA KELAS XII --}}
+    <div id="deleteSiswaModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border-3 border-black shadow-[6px_6px_0px_#000] max-w-md w-full overflow-hidden">
+            <div class="bg-[#ffcc00] border-b-3 border-black p-5 text-black flex items-center gap-3">
+                <div class="p-2 bg-white border-2 border-black rounded-lg shadow-[2px_2px_0px_#000]">
+                    <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 14l6.16-3.422A12.083 12.083 0 0112 21a12.083 12.083 0 01-6.16-10.422L12 14z"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-black tracking-tight">Luluskan Siswa</h3>
+            </div>
+
+            <div class="p-6 space-y-3">
+                <p class="text-gray-800 font-bold leading-relaxed text-base">
+                    Yakin ingin meluluskan <span id="deleteSiswaNama" class="font-black"></span>?
+                </p>
+                <p class="text-sm font-semibold text-gray-600 leading-relaxed">
+                    Akun siswa akan dinonaktifkan, tetapi karya dan profilnya tetap tersimpan sebagai alumni. Email akun dilepas agar bisa dipakai untuk pendaftaran siswa baru.
+                </p>
+                <p class="text-sm font-bold text-gray-800 bg-yellow-100 border-2 border-black rounded-xl px-3 py-2">
+                    Angkatan dicatat otomatis: <span class="font-black">{{ now()->year }}</span>
+                </p>
+            </div>
+
+            <div class="bg-gray-50 px-6 py-4 flex flex-col-reverse sm:flex-row justify-end gap-2 border-t-3 border-black">
+                <button type="button" onclick="closeDeleteSiswaModal()" class="w-full sm:w-auto px-5 py-2.5 bg-gray-200 text-black rounded-xl btn-neubrutal cursor-pointer">
+                    Batal
+                </button>
+                <form id="deleteSiswaForm" method="POST" class="w-full sm:w-auto">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-[#ffcc00] text-black rounded-xl btn-neubrutal cursor-pointer">
+                        Ya, Luluskan
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 
     <script src="{{ asset('assets/js/admin/siswa.js')}}"></script>

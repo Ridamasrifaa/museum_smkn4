@@ -234,12 +234,13 @@
                         data-title="{{ $project->title }}"
                         data-desc="{{ $project->description }}"
                         data-category="{{ $project->jurusan }}"
+                        data-badge="{{ $project->jurusan_badge_class }}"
                         data-event="Museum Karya"
                         data-siswa="{{ $project->user->name }}"
                         data-guru="{{ $project->guru_pengampu ?? '-' }}"
                         data-avatar="{{ $avatarUrl }}"
                         data-avatar-letter="{{ strtoupper(substr($project->user->name, 0, 1)) }}"
-                        data-kelas="{{ $project->user->kelas ?? '-' }}"
+                        data-kelas="{{ $project->user->kelas_label ?? '-' }}"
                         data-jurusan-siswa="{{ $project->user->jurusan ?? '-' }}"
                         data-angkatan="{{ $project->user->angkatan ?? '-' }}"
                         data-tahun="{{ $project->created_at->format('Y') }}"
@@ -270,7 +271,7 @@
                         </div>
 
                         <div class="p-6">
-                            <span class="badge-custom mb-3 inline-block bg-[#FFD23F] border-2 border-black font-black text-black px-3 py-1 rounded-xl text-xs shadow-[2px_2px_0px_#000]">{{ $project->jurusan }}</span>
+                            <span class="mb-3 inline-block {{ $project->jurusan_badge_class }} border-2 border-black font-black px-3 py-1 rounded-xl text-xs shadow-[2px_2px_0px_#000]">{{ $project->jurusan }}</span>
                             <p class="text-slate-700 dark:text-zinc-400 text-xs font-black mt-1">
                                 Oleh: <strong class="text-black dark:text-white">{{ $project->user->name }}</strong>
                             </p>
@@ -330,7 +331,7 @@
                         Disetujui
                     </span>
                     <span id="modalCategory"
-                        class="inline-block bg-[#FFD23F] text-black px-3 py-1.5 rounded-xl border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000]"></span>
+                        class="inline-block px-3 py-1.5 rounded-xl border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000]"></span>
                     <span id="modalEvent"
                         class="inline-block bg-[#B8A9FA] text-black px-3 py-1.5 rounded-xl border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000]"></span>
                 </div>

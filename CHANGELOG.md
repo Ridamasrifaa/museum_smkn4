@@ -153,6 +153,7 @@ Update:
   - **Admin & Superadmin** (memakai view yang sama, `admin/detail-karya.blade.php`): sudah responsif (`text-xs sm:text-sm`, `p-4 sm:p-6`) dan badge "Direview oleh" memakai `rounded` biasa — dipastikan lewat test, tidak perlu perubahan.
 - Test: menambahkan `tests/Feature/Update6DetailKaryaTest.php` (3 tes): badge "Dikirim oleh" bukan `rounded-full` (harus `rounded-lg`), tata letak teks detail karya siswa responsif di mobile (font/padding/label kolom/`break-words`), dan halaman detail karya admin/superadmin tetap rapi (`text-xs sm:text-sm` + "Direview oleh").
 - Verifikasi: `php artisan test` lulus **28/28 tes (244 assertions)**; `php artisan view:cache` sukses; tidak ada error baru di `storage/logs/laravel.log`.
+
 ## Audit Keamanan (10 Desember 2026)
 
 - Membuat `report.md` berisi hasil audit keamanan statis menyeluruh (hanya membaca kode, tanpa menyerang server/database). Total **21 temuan**: **2 Critical**, **6 High**, **5 Medium**, **8 Low**, diurutkan berdasarkan tingkat bahaya dan dilengkapi file/nomor baris, penjelasan celah, serta contoh kode perbaikan.
@@ -219,3 +220,43 @@ Fix:
 - Ketiga file layout/navbar admin & super admin kini identik dengan versi Revisi 4 (`git diff` kosong terhadap commit `2aa0b93`), sehingga jarak, lebar, dan padding kembali seperti semula.
 - Verifikasi computed style: Admin (border 2px, radius 12px, shadow 2px→4px saat hover, geser -2px), Super Admin (border 3px, radius 16px, shadow 2px→4px saat hover, geser -2px).
 - `php artisan test` lulus **47/47 tes (309 assertions)** dan `php artisan view:cache` berhasil.
+
+## 3.5.0 (13 Desember 2026)
+
+Rilis kelulusan siswa: akun alumni dinonaktifkan tanpa menghapus karya, profil alumni diberi label kelas + angkatan, dan hanya siswa kelas XII yang bisa diluluskan. Rilis ini menggabungkan Update 7, Update 8, dan Update 9 siswa.
+
+### Update 7 siswa (12 Desember 2026)
+
+Feat:
+- **Akun siswa yang sudah lulus**: saat admin menghapus akun siswa, akun tidak lagi bisa login dan emailnya otomatis dilepas sehingga bisa dipakai untuk pendaftaran akun baru. Karya siswa **tidak ikut terhapus** dan profilnya tetap bisa dibuka di `/u/{id}` dengan penanda "Siswa ini sudah lulus".
+- Implementasi memakai **soft delete** (`users.deleted_at`) sehingga data alumni, karya, komentar, dan relasinya tetap utuh. Relasi `Project::user()` dan `Comment::user()` memakai `withTrashed()` agar nama pemilik karya/komentar alumni tetap tampil.
+- `AdminSiswaController@destroy`: mengganti email menjadi placeholder unik, mengosongkan `google_id`, lalu soft delete. Pesan sukses dan konfirmasi hapus diperbarui agar menjelaskan karya & profil tetap tersimpan.
+- `AdminManagementController@destroy`: penghapusan akun admin tetap permanen (`forceDelete`) seperti perilaku sebelumnya.
+- **Badge warna per jurusan** di beranda (`index.blade.php`) dan halaman karya (`karya.blade.php`), termasuk modal detail dan halaman detail karya serta profil:
+    - PPLG → hijau (`bg-green-600`), DKV → oranye (`bg-orange-500`), TOI → abu (`bg-gray-500`), TKJ → biru (`bg-blue-600`), TSM → merah (`bg-red-600`), lainnya → kuning.
+- Migrasi baru: `database/migrations/2026_12_12_000001_add_soft_deletes_to_users_table.php`.
+- Test baru `tests/Feature/Update7SiswaTest.php` mencakup: karya & profil tetap ada setelah akun dihapus, email bisa dipakai daftar ulang, profil alumni menyatakan sudah lulus, dan warna badge sesuai jurusan.
+- `php artisan test` lulus **52/52 tes (342 assertions)** dan `php artisan view:cache` berhasil.
+
+### Update 8 siswa (12 Desember 2026)
+
+Feat:
+- **Label kelas alumni**: kotak kelas di profil `/u/{id}` otomatis berubah menjadi **"Alumni Kelas XII ..."** ketika akun siswa sudah dihapus/diluluskan, misalnya kelas `XII PPLG 2` tampil sebagai **"Alumni Kelas XII PPLG 2"**. Siswa aktif tetap menampilkan kelas aslinya tanpa label alumni.
+- Label yang sama dipakai pada data kelas di kartu karya beranda dan halaman karya, sehingga biodata pada modal karya tetap konsisten untuk alumni.
+- Accessor baru `User::getKelasLabelAttribute()` menangani label kelas aktif maupun alumni, termasuk memastikan tingkat kelas alumni tertulis **XII**.
+- **Modal pop-up konfirmasi**: tombol aksi pada halaman admin siswa tidak lagi memakai `confirm()` bawaan browser. Kini muncul modal neubrutalism berisi nama siswa, penjelasan bahwa karya & profil tetap tersimpan sebagai alumni, serta tombol **Batal** dan tombol konfirmasi.
+- Modal dapat ditutup lewat tombol Batal, klik area gelap, atau tombol `Escape`; form hapus tetap memakai `POST` + `@method('DELETE')` dengan URL aksi yang diisi dari tombol siswa terkait.
+- Test baru `tests/Feature/Update8SiswaTest.php` mencakup label kelas alumni, siswa aktif tanpa label alumni, dan keberadaan modal pop-up konfirmasi.
+- `php artisan test` lulus **55/55 tes (356 assertions)** dan `php artisan view:cache` berhasil.
+
+### Update 9 siswa (13 Desember 2026)
+
+Feat:
+- **Angkatan otomatis saat meluluskan siswa**: kolom `angkatan` (tahun lulus) ditambahkan ke tabel `users` lewat migrasi `2026_08_21_034850_add_fields_to_users_table.php` tanpa membuat file migrasi baru. Saat admin/superadmin meluluskan siswa kelas XII, `angkatan` otomatis diisi tahun berjalan, misalnya **2026**.
+- **Satu badge alumni di profil `/u/{id}`**: label kelas dan angkatan digabung menjadi satu badge, misalnya **"Alumni Kelas XII PPLG 2 Angkatan 2026"**. Badge angkatan terpisah dihapus. Siswa aktif tetap menampilkan kelasnya saja, misalnya **"XII PPLG 2"**.
+- **Hanya siswa kelas XII yang bisa diluluskan**: `AdminSiswaController@destroy` menolak akun kelas X/XI dengan pesan error, dan tombol aksi di halaman admin hanya muncul untuk siswa kelas XII. Kelas lain menampilkan keterangan **"Hanya kelas XII"**. Aturan berlaku untuk Admin Jurusan maupun Super Admin.
+- **Foto profil tetap dipertahankan** saat siswa diluluskan agar adik kelas masih mengenali pemilik karya. Tidak ada notifikasi email/web push; penanda kelulusan cukup lewat banner **"Siswa ini sudah lulus"** di profil.
+- Tombol dan modal admin memakai istilah **"Luluskan"** dan **"Ya, Luluskan"**, dengan penjelasan bahwa angkatan dicatat otomatis.
+- Data alumni lama di database dev di-backfill: `angkatan` diisi dari `YEAR(deleted_at)` agar alumni tetap memiliki tahun lulus.
+- Test baru `tests/Feature/Update9SiswaTest.php` mencakup: kelulusan kelas XII mengisi angkatan tahun berjalan, badge gabungan dan banner alumni, penolakan kelas XI, foto profil tetap tersimpan, serta tombol **"Luluskan"** hanya untuk kelas XII. Test Update 7 dan Update 8 disesuaikan.
+- `php artisan test` lulus **60/60 tes (380 assertions)** dan `php artisan view:cache` berhasil.

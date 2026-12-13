@@ -20,7 +20,8 @@ class Comment extends Model
     // Relasi ke User
     public function user()
     {
-        return $this->belongsTo(User::class);
+        // Komentar alumni tetap menampilkan nama walau akunnya sudah dihapus.
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     // Relasi ke Project yang dikomentari

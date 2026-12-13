@@ -69,7 +69,7 @@
             <div class="p-5 sm:p-7 space-y-5">
 
                 <div class="space-y-3">
-                    <span class="inline-block px-2.5 py-1 bg-yellow-300 text-zinc-900 text-[11px] font-black rounded-lg border-2 border-zinc-900 shadow-[2px_2px_0px_#18181b]">
+                    <span class="inline-block px-2.5 py-1 {{ $project->jurusan_badge_class }} text-[11px] font-black rounded-lg border-2 border-zinc-900 shadow-[2px_2px_0px_#18181b]">
                         {{ $project->jurusan ?? 'Umum' }}
                     </span>
                     <h1 class="text-2xl sm:text-3xl font-black tracking-tight">{{ $project->title }}</h1>

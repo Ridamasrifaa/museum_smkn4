@@ -32,6 +32,35 @@ function closeSiswaModal() {
     document.getElementById("siswa-modal").classList.add("hidden");
 }
 
+// Modal konfirmasi hapus siswa (pengganti alert/confirm bawaan browser)
+function openDeleteSiswaModal(button) {
+    const modal = document.getElementById("deleteSiswaModal");
+    const form = document.getElementById("deleteSiswaForm");
+    const nama = document.getElementById("deleteSiswaNama");
+
+    if (!modal || !form) return;
+
+    form.action = button.getAttribute("data-delete-url") || "";
+    if (nama) nama.textContent = button.getAttribute("data-nama") || "siswa ini";
+
+    modal.classList.remove("hidden");
+}
+
+function closeDeleteSiswaModal() {
+    const modal = document.getElementById("deleteSiswaModal");
+    if (modal) modal.classList.add("hidden");
+}
+
+// Tutup modal saat area gelap diklik atau tombol Escape ditekan.
+document.addEventListener("click", function (event) {
+    const modal = document.getElementById("deleteSiswaModal");
+    if (modal && event.target === modal) closeDeleteSiswaModal();
+});
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeDeleteSiswaModal();
+});
+
 // Logout Form Trigger
 function handleLogout() {
     if (confirm("Anda yakin ingin logout?")) {

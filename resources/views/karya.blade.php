@@ -28,8 +28,6 @@
         .badge-custom {
             display: inline-block;
             padding: 0.25rem 0.75rem;
-            background-color: #fde047;
-            color: #18181b;
             font-size: 0.75rem;
             font-weight: 900;
             text-transform: uppercase;
@@ -119,12 +117,13 @@
                         data-title="{{ $karya->title }}"
                         data-desc="{{ $karya->description }}"
                         data-category="{{ $karya->jurusan ?? '-' }}"
+                        data-badge="{{ $karya->jurusan_badge_class }}"
                         data-siswa="{{ $karya->user->name ?? '-' }}"
                         data-id="{{ $karya->user->id ?? '' }}"
                         data-guru="{{ $karya->guru_pengampu ?? '-' }}"
                         data-avatar="{{ isset($karya->user->avatar) && $karya->user->avatar ? (str_starts_with($karya->user->avatar, 'http') ? $karya->user->avatar : (str_starts_with($karya->user->avatar, '/storage') ? asset($karya->user->avatar) : asset('storage/' . $karya->user->avatar))) : '' }}"
                         data-avatar-letter="{{ strtoupper(substr($karya->user->name ?? '-', 0, 1)) }}"
-                        data-kelas="{{ $karya->user->kelas ?? '-' }}"
+                        data-kelas="{{ $karya->user->kelas_label ?? '-' }}"
                         data-jurusan-siswa="{{ $karya->user->jurusan ?? '-' }}"
                         data-angkatan="{{ $karya->user->angkatan ?? '-' }}"
                         data-tahun="{{ $karya->created_at ? $karya->created_at->format('Y') : '-' }}"
@@ -144,7 +143,7 @@
                         </div>
 
                         <div class="p-4 flex flex-col flex-grow">
-                            <span class="badge-custom w-fit mb-2">{{ $karya->jurusan ?? 'Umum' }}</span>
+                            <span class="badge-custom w-fit mb-2 {{ $karya->jurusan_badge_class }}">{{ $karya->jurusan ?? 'Umum' }}</span>
                             <p class="text-[11px] text-zinc-500 font-bold mb-1">Oleh {{ $karya->user->name ?? 'Anonim' }}</p>
                             <h3 class="font-black text-zinc-900 dark:text-white mb-4 text-sm line-clamp-1">{{ $karya->title }}</h3>
                             <div class="mt-auto">
@@ -245,7 +244,10 @@
             const modalTech = document.getElementById("modalTech");
 
             if (modalTitle) modalTitle.textContent = d.title || "";
-            if (modalCategory) modalCategory.textContent = d.category || "";
+            if (modalCategory) {
+                modalCategory.textContent = d.category || "";
+                modalCategory.className = "badge-custom " + (d.badge || "bg-yellow-300 text-zinc-900");
+            }
             if (modalDescription) modalDescription.textContent = d.desc || "";
             if (modalTahun) modalTahun.textContent = d.tahun || "";
             if (modalTech) modalTech.textContent = d.tech || "";

@@ -45,7 +45,10 @@ function openModal(card) {
 
   // Title, category, event, description
   if (modalTitle) modalTitle.textContent = d.title || "Detail Karya";
-  if (modalCategory) modalCategory.textContent = d.category || "-";
+  if (modalCategory) {
+    modalCategory.textContent = d.category || "-";
+    modalCategory.className = "inline-block px-3 py-1.5 rounded-xl border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] " + (d.badge || "bg-yellow-300 text-black");
+  }
   if (modalEvent) modalEvent.textContent = d.event || "-";
   if (modalDescription) modalDescription.textContent = d.desc || "Tidak ada deskripsi.";
   if (modalKategoriDetail) modalKategoriDetail.textContent = d.category || "-";

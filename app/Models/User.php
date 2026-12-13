@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Project;
@@ -11,7 +12,7 @@ use App\Models\InvitationCode;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -24,6 +25,7 @@ class User extends Authenticatable
         'role',
         'jurusan',
         'bio',
+        'angkatan',
         'phone_number',
         'status',
         'invitation_code_id',
@@ -37,6 +39,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'angkatan' => 'integer',
     ];
 
     // ====================== RELATIONSHIPS ======================
@@ -88,6 +91,17 @@ class User extends Authenticatable
     }
 
     /**
+     * Cek apakah siswa berada di kelas XII (mendukung penulisan "XII" dan "12").
+     * Hanya siswa kelas XII yang boleh diluluskan.
+     */
+    public function isKelasXII(): bool
+    {
+        $kelas = strtoupper(trim((string) ($this->kelas ?? '')));
+
+        return $kelas !== '' && (bool) preg_match('/^(XII|12)\b/', $kelas);
+    }
+
+    /**
      * Mengambil nama label role/jurusan secara dinamis
      */
     public function getRoleName(): string
@@ -101,6 +115,48 @@ class User extends Authenticatable
         }
 
         return 'Siswa';
+    }
+
+    /**
+     * Label kelas yang ditampilkan di profil.
+     * Siswa yang sudah lulus (akun di-soft-delete) tetap menampilkan kelasnya
+     * dengan penanda "Alumni Kelas ...", misalnya "Alumni Kelas XII PPLG 2".
+     */
+    public function getKelasLabelAttribute(): string
+    {
+        $kelas = trim((string) ($this->kelas ?? ''));
+
+        if (! $this->trashed()) {
+            return $kelas;
+        }
+
+        // Pastikan tingkat kelas alumni tertulis XII.
+        if ($kelas === '') {
+            $jurusan = strtoupper(trim((string) ($this->jurusan ?? '')));
+            $kelas = 'XII' . ($jurusan !== '' ? ' ' . $jurusan : '');
+        } elseif (preg_match('/^(X|XI|XII)\b/i', $kelas)) {
+            $kelas = preg_replace('/^(X|XI|XII)\b/i', 'XII', $kelas) ?? $kelas;
+        } else {
+            $kelas = 'XII ' . $kelas;
+        }
+
+        return 'Alumni Kelas ' . $kelas;
+    }
+
+    /**
+     * Satu badge gabungan kelas + angkatan untuk profil alumni, misalnya
+     * "Alumni Kelas XII PPLG 2 Angkatan 2026". Siswa aktif tetap hanya
+     * menampilkan kelasnya karena angkatan baru diisi saat diluluskan.
+     */
+    public function getKelasAngkatanLabelAttribute(): string
+    {
+        $label = $this->kelas_label;
+
+        if ($this->trashed() && ! empty($this->angkatan)) {
+            $label .= ' Angkatan ' . $this->angkatan;
+        }
+
+        return $label;
     }
 
     /**

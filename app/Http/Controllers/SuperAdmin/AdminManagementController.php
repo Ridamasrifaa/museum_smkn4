@@ -90,7 +90,8 @@ class AdminManagementController extends Controller
             return back()->with('error', 'Tidak bisa menghapus akun sendiri.');
         }
 
-        $user->delete();
+        // Admin tetap dihapus permanen seperti sebelumnya (bukan alumni).
+        $user->forceDelete();
 
         MuseumCache::flush('stat');
 

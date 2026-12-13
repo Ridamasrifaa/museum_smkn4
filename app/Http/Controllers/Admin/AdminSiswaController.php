@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 use App\Services\MuseumCache;
 
 class AdminSiswaController extends Controller
@@ -77,10 +78,25 @@ class AdminSiswaController extends Controller
         // Admin Jurusan hanya boleh menghapus siswa jurusannya sendiri.
         $this->authorizeJurusan($user->jurusan);
 
+        // Hanya siswa kelas XII yang boleh diluluskan. Akun kelas X/XI tidak dihapus.
+        if (! $user->isKelasXII()) {
+            return back()->with('error', 'Hanya siswa kelas XII yang dapat diluluskan.');
+        }
+
+        // Catat tahun lulus otomatis, lepaskan email & Google ID agar bisa
+        // dipakai lagi untuk pendaftaran, lalu soft delete akun. Karya dan
+        // profil tetap tersimpan sebagai alumni.
+        $user->forceFill([
+            'email'     => 'deleted.' . $user->id . '.' . Str::lower(Str::random(8)) . '@example.invalid',
+            'google_id' => null,
+            'angkatan'  => now()->year,
+        ])->save();
+
         $user->delete();
 
         MuseumCache::flush('stat');
+        MuseumCache::flush('karya');
 
-        return back()->with('success','Data siswa berhasil dihapus.');
+        return back()->with('success', 'Akun siswa berhasil diluluskan dengan angkatan ' . $user->angkatan . '. Karya dan profilnya tetap tersimpan sebagai alumni.');
     }
 }

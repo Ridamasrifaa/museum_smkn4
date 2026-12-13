@@ -29,6 +29,8 @@
     $avatarUrl = $av
         ? (str_starts_with($av, 'http') ? $av : (str_starts_with($av, '/storage') ? asset($av) : asset('storage/' . $av)))
         : null;
+    // Akun siswa yang sudah lulus di-soft-delete, tetapi profil & karyanya tetap tampil.
+    $isGraduated = $user->trashed();
 @endphp
 
 <section class="flex-grow bg-grid-pattern py-8">
@@ -96,21 +98,27 @@
                                 Instagram
                             </a>
                         @endif
-                                                @if(!empty($user->kelas))
-                            <span class="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 text-xs font-black rounded-xl border-2 border-zinc-900 dark:border-zinc-100">{{ $user->kelas }}</span>
-                        @endif
-                        @if(!empty($user->angkatan))
-                            <span class="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 text-xs font-black rounded-xl border-2 border-zinc-900 dark:border-zinc-100">Angkatan {{ $user->angkatan }}</span>
+                        @if(!empty($user->kelas_label))
+                            {{-- Satu badge gabungan: kelas untuk siswa aktif, kelas + angkatan untuk alumni. --}}
+                            <span class="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 text-xs font-black rounded-xl border-2 border-zinc-900 dark:border-zinc-100">{{ $user->kelas_angkatan_label }}</span>
                         @endif
                     </div>
                 </div>
             </div>
         </div>
 
+        @if($isGraduated)
+            {{-- Penanda alumni: akun sudah dihapus, karya tetap tersimpan --}}
+            <div class="bg-emerald-200 dark:bg-emerald-900 text-emerald-950 dark:text-emerald-50 border-[3px] border-zinc-900 dark:border-zinc-100 rounded-2xl px-5 py-4 shadow-[6px_6px_0px_0px_#18181b] dark:shadow-[6px_6px_0px_0px_#f4f4f5]">
+                <p class="text-sm sm:text-base font-black">Siswa ini sudah lulus</p>
+                <p class="text-xs sm:text-sm font-bold mt-1">Akun siswa ini sudah tidak aktif tetapi karya-karyanya tetap tersimpan di Museum Karya.</p>
+            </div>
+        @endif
+
         {{-- ===== Grid karya ===== --}}
         <div>
             <h2 class="inline-block mb-6 px-3 py-1.5 bg-yellow-300 text-zinc-900 text-sm font-black rounded-xl border-2 border-zinc-900 shadow-[3px_3px_0px_#18181b]">
-                Karya yang di-upload
+                Karya yang di upload Siswa ini
             </h2>
 
             @if($user->projects->count() > 0)
@@ -140,7 +148,7 @@
                             </div>
 
                             <div class="p-4 flex-grow">
-                                <span class="inline-block px-2 py-0.5 bg-yellow-300 text-zinc-900 text-[10px] font-black rounded-md border-2 border-zinc-900 shadow-[2px_2px_0px_#18181b]">
+                                <span class="inline-block px-2 py-0.5 {{ $project->jurusan_badge_class }} text-[10px] font-black rounded-md border-2 border-zinc-900 shadow-[2px_2px_0px_#18181b]">
                                     {{ $project->jurusan ?? 'PPLG' }}
                                 </span>
                                 <a href="{{ route('project.detail', $project->id) }}" class="block mt-2 font-black text-sm truncate hover:underline">{{ $project->title }}</a>

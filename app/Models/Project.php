@@ -54,7 +54,9 @@ class Project extends Model
      */
     public function user()
     {
-        return $this->belongsTo(User::class);
+        // withTrashed() agar karya milik siswa yang sudah lulus (akunnya dihapus)
+        // tetap bisa menampilkan nama & data pemiliknya.
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     /**
@@ -160,6 +162,21 @@ class Project extends Model
             'approved' => 'success',
             'rejected' => 'danger',
             default => 'secondary',
+        };
+    }
+
+    /**
+     * Warna badge sesuai jurusan (dipakai di beranda, karya, & profil).
+     */
+    public function getJurusanBadgeClassAttribute(): string
+    {
+        return match (strtoupper(trim($this->jurusan ?? ''))) {
+            'PPLG' => 'bg-green-600 text-white',
+            'DKV'  => 'bg-orange-500 text-white',
+            'TOI'  => 'bg-gray-500 text-white',
+            'TKJ'  => 'bg-blue-600 text-white',
+            'TSM'  => 'bg-red-600 text-white',
+            default => 'bg-yellow-300 text-zinc-900',
         };
     }
 
