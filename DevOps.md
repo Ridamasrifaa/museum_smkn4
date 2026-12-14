@@ -785,3 +785,101 @@ tail -n 100 /var/www/museum_smkn4/storage/logs/laravel.log
 - [ ] `curl -I https://103.123.223.224.sslip.io` tidak `000`
 - [ ] Web terbuka dengan HTTPS di HP/browser
 - [ ] Login biasa dan login Google berhasil
+
+## Bug: `SQLSTATE[HY000] [1698] Access denied for user 'root'@'localhost'`
+
+### Gejala
+
+Saat menjalankan:
+
+```bash
+php artisan optimize:clear
+```
+
+muncul error:
+
+```text
+Illuminate\Database\QueryException
+SQLSTATE[HY000] [1698] Access denied for user 'root'@'localhost'
+(Connection: mysql, Host: 127.0.0.1, Port: 3306, Database: museum-karya, SQL: delete from "cache")
+```
+
+### Penyebab
+
+Di Ubuntu/MariaDB, akun `root` biasanya memakai plugin `unix_socket`/`auth_socket`. Artinya `root` hanya bisa login lewat socket lokal (`sudo mariadb`), **bukan** lewat koneksi TCP `127.0.0.1` yang dipakai Laravel.
+
+Jadi bukan sekadar salah password. Walau password root benar, koneksi TCP tetap ditolak dengan kode `1698`.
+
+Error `cache FAIL` muncul karena `CACHE_STORE=database`, sehingga Laravel mencoba menghapus tabel `cache` saat `optimize:clear`. Begitu koneksi DB benar, ini hilang.
+
+Typo `sudo nanon .env` di screenshot juga tidak berpengaruh; itu hanya salah ketik dan sudah diganti dengan `sudo nano .env`.
+
+### Perbaikan (disarankan): buat user DB khusus
+
+Masuk MariaDB sebagai root lewat socket:
+
+```bash
+sudo mariadb
+```
+
+Jalankan SQL berikut (ganti `password_kuat_anda` dengan password sendiri). Nama database di screenshot adalah `museum-karya`, jadi wajib pakai backtick karena ada tanda `-`:
+
+```sql
+CREATE DATABASE IF NOT EXISTS `museum-karya` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER IF NOT EXISTS 'museum_user'@'localhost' IDENTIFIED BY 'password_kuat_anda';
+CREATE USER IF NOT EXISTS 'museum_user'@'127.0.0.1' IDENTIFIED BY 'password_kuat_anda';
+
+GRANT ALL PRIVILEGES ON `museum-karya`.* TO 'museum_user'@'localhost';
+GRANT ALL PRIVILEGES ON `museum-karya`.* TO 'museum_user'@'127.0.0.1';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+### Update `.env`
+
+```bash
+cd /var/www/museum_smkn4
+sudo env TERM=xterm-256color nano .env
+```
+
+Ubah bagian DB:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=museum-karya
+DB_USERNAME=museum_user
+DB_PASSWORD=password_kuat_anda
+```
+
+### Lanjutkan perintah yang gagal tadi
+
+```bash
+cd /var/www/museum_smkn4
+php artisan optimize:clear
+php artisan migrate --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+### Verifikasi
+
+```bash
+php artisan migrate:status
+php artisan tinker --execute='echo \DB::connection()->getPdo()->getAttribute(PDO::ATTR_CONNECTION_STATUS) . PHP_EOL;'
+```
+
+Kalau keluar status koneksi tanpa error, bug sudah selesai.
+
+### Tidak disarankan
+
+Mengubah root ke password login TCP:
+
+```sql
+ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD('...');
+```
+
+Ini bisa berhasil, tapi melemahkan keamanan dan menyimpan kredensial root di `.env`. Lebih baik pakai user khusus seperti di atas.

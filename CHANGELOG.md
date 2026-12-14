@@ -1,3 +1,9 @@
+# 3.6.2 (14 Desember 2026)
+
+- fix: memperbaiki error `SQLSTATE[HY000] [1698] Access denied for user 'root'@'localhost'` saat menjalankan `php artisan optimize:clear` di server.
+- update: menambahkan panduan membuat user MariaDB khusus dan mengubah kredensial DB di `.env` agar Laravel tidak memakai akun `root`.
+- update: mencatat bahwa `cache FAIL` terjadi karena `CACHE_STORE=database` dan akan hilang setelah koneksi database benar.
+
 # 3.6.1 (14 Desember 2026)
 
 - feat: menambahkan `DevOps.md` sebagai dokumentasi deploy server Museum Karya.
