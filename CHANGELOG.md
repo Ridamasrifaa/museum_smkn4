@@ -1,3 +1,10 @@
+# 3.6.1 (14 Desember 2026)
+
+- feat: menambahkan `DevOps.md` sebagai dokumentasi deploy server Museum Karya.
+- update: mencatat solusi error `TERM=xterm-ghostty`, konfigurasi Caddy tanpa domain, HTTPS sementara via `sslip.io`, dan setup Google OAuth.
+- update: menambahkan runbook finalisasi dari `.env` hingga verifikasi HTTPS, login, dan checklist sebelum tidur.
+- fix: merapikan langkah deploy agar bisa dijalankan tanpa membeli domain tambahan.
+
 # 3.6.0 (13 Desember 2026)
 
 - update: mengganti label **"Tahun"** menjadi **"Dikirim"** pada modal beranda, modal halaman karya, halaman detail karya, dan modal profil siswa.

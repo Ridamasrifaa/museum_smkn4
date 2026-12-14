@@ -1,0 +1,787 @@
+# DevOps - Museum SMKN 4
+
+Dokumentasi deploy dan troubleshooting server untuk project Museum Karya SMKN 4.
+
+## Spesifikasi Server
+
+- OS: Ubuntu 26.04
+- Web server: Caddy
+- PHP: 8.4 + PHP-FPM
+- Database: MariaDB
+- Tools: Git, Composer
+- Lokasi project: `/var/www/museum_smkn4` (disarankan)
+- Akses saat ini: via IP server (tanpa domain)
+
+## Error: `ncurses: cannot initialize terminal type ($TERM="xterm-ghostty")`
+
+### Penyebab
+
+Terminal **Ghostty** mengirim `TERM=xterm-ghostty`, tetapi server Ubuntu belum punya definisi terminfo untuk `xterm-ghostty`. Akibatnya aplikasi berbasis ncurses seperti `nano`, `clear`, `htop`, atau `less` gagal dijalankan.
+
+### Solusi Cepat (langsung bisa dipakai)
+
+Pakai salah satu cara ini di sesi SSH yang sedang aktif:
+
+```bash
+export TERM=xterm-256color
+sudo nano /etc/caddy/Caddyfile
+```
+
+Jika `sudo` tidak membawa variabel `TERM`, pakai:
+
+```bash
+sudo env TERM=xterm-256color nano /etc/caddy/Caddyfile
+
+sudo env TERM=xterm-256color nano .env
+```
+
+Atau masuk shell root dulu:
+
+```bash
+sudo -s
+export TERM=xterm-256color
+nano /etc/caddy/Caddyfile
+```
+
+Alternatif tanpa `nano`:
+
+```bash
+sudo vim /etc/caddy/Caddyfile
+# atau
+sudo vi /etc/caddy/Caddyfile
+```
+
+> Catatan: `vim`/`vi` biasanya masih bisa berjalan, tetapi jika muncul error TERM yang sama, gunakan `TERM=xterm-256color` juga.
+
+### Solusi Permanen
+
+#### Opsi A - Set TERM saat SSH dari Ghostty (paling mudah)
+
+Di komputer lokal (Ghostty), atur agar SSH memakai TERM yang umum dikenali server.
+
+Tambahkan di config Ghostty (`~/.config/ghostty/config`):
+
+```ini
+term = xterm-256color
+```
+
+Lalu buka terminal baru dan SSH ulang.
+
+#### Opsi B - Set TERM di SSH config lokal
+
+Di komputer lokal (`~/.ssh/config`):
+
+```sshconfig
+Host museum
+    HostName IP_SERVER
+    User root
+    SetEnv TERM=xterm-256color
+```
+
+`SetEnv` butuh OpenSSH client baru (8.7+).
+
+#### Opsi C - Pasang terminfo `xterm-ghostty` di server
+
+Dari komputer lokal yang memakai Ghostty:
+
+```bash
+infocmp -x xterm-ghostty | ssh root@IP_SERVER -- tic -x -
+```
+
+Perintah ini menyalin definisi terminfo Ghostty ke server. Setelah itu `TERM=xterm-ghostty` akan dikenali.
+
+#### Opsi D - Set default TERM di server (untuk user tertentu)
+
+Di server, tambahkan ke `~/.bashrc` user yang dipakai SSH:
+
+```bash
+if [ "$TERM" = "xterm-ghostty" ]; then
+    export TERM=xterm-256color
+fi
+```
+
+Lalu aktifkan:
+
+```bash
+source ~/.bashrc
+```
+
+## Konfigurasi Caddy Tanpa Domain (pakai IP)
+
+### 1. Pastikan PHP-FPM 8.4 aktif
+
+```bash
+sudo apt update
+sudo apt install -y php8.4-fpm php8.4-mysql php8.4-mbstring php8.4-xml php8.4-curl php8.4-zip php8.4-gd php8.4-bcmath
+sudo systemctl enable --now php8.4-fpm
+sudo systemctl status php8.4-fpm --no-pager
+ls -la /run/php/php8.4-fpm.sock
+```
+
+### 2. Pindahkan project ke lokasi web yang aman (disarankan)
+
+Folder `/root` biasanya tidak bisa dibaca oleh user service `caddy`/`www-data`, sehingga Laravel bisa error 403/500 walau Caddyfile benar.
+
+```bash
+sudo mkdir -p /var/www
+sudo cp -r /root/museum_smkn4 /var/www/museum_smkn4
+sudo chown -R www-data:www-data /var/www/museum_smkn4
+sudo find /var/www/museum_smkn4 -type d -exec chmod 755 {} \;
+sudo find /var/www/museum_smkn4 -type f -exec chmod 644 {} \;
+sudo chmod -R 775 /var/www/museum_smkn4/storage /var/www/museum_smkn4/bootstrap/cache
+```
+
+Jika tetap memakai `/root/museum_smkn4`, permission service harus diubah manual dan ini tidak direkomendasikan untuk production.
+
+### 3. Isi Caddyfile
+
+Edit file:
+
+```bash
+sudo env TERM=xterm-256color nano /etc/caddy/Caddyfile
+```
+
+Isi dengan:
+
+```caddyfile
+:80 {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+Penjelasan:
+- `:80` menerima akses lewat `http://IP_SERVER` (tanpa domain).
+- `root` harus mengarah ke folder `public` Laravel.
+- `php_fastcgi` meneruskan request PHP ke PHP-FPM 8.4.
+- `file_server` melayani asset statis.
+
+### 4. Validasi dan reload Caddy
+
+```bash
+sudo caddy fmt --overwrite /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+sudo systemctl status caddy --no-pager
+```
+
+## Setup Laravel di Server
+
+Jalankan di folder project:
+
+```bash
+cd /var/www/museum_smkn4
+cp .env.example .env
+composer install --no-dev --optimize-autoloader
+php artisan key:generate
+```
+
+Atur `.env`:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=http://IP_SERVER_KAMU
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nama_db
+DB_USERNAME=user_db
+DB_PASSWORD=password_db
+```
+
+Lanjutkan:
+
+```bash
+php artisan storage:link
+php artisan migrate --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+sudo chown -R www-data:www-data /var/www/museum_smkn4/storage /var/www/museum_smkn4/bootstrap/cache
+```
+
+## Checklist Troubleshooting
+
+Jika web error setelah deploy, cek:
+
+```bash
+sudo systemctl status caddy --no-pager
+sudo systemctl status php8.4-fpm --no-pager
+sudo journalctl -u caddy -n 100 --no-pager
+sudo journalctl -u php8.4-fpm -n 100 --no-pager
+tail -n 100 /var/www/museum_smkn4/storage/logs/laravel.log
+```
+
+Masalah umum:
+- Socket PHP-FPM salah. Pastikan `/run/php/php8.4-fpm.sock` ada.
+- Permission `storage/` dan `bootstrap/cache` belum writable oleh `www-data`.
+- Project masih di `/root` sehingga Caddy/PHP-FPM tidak bisa membaca file.
+- `.env` database belum benar atau database/user MariaDB belum dibuat.
+- `APP_URL` masih default.
+- Lupa menjalankan `php artisan migrate --force` atau `php artisan storage:link`.
+
+## Google OAuth (`GOOGLE_REDIRECT_URI`) Saat Deploy
+
+Jika project memakai login Google, nilai di `.env` server harus sesuai dengan alamat server yang dipakai user.
+
+Contoh saat lokal:
+
+```env
+GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/auth/google/callback
+```
+
+Contoh saat deploy di server (akses pakai IP):
+
+```env
+APP_URL=http://IP_SERVER_KAMU
+GOOGLE_REDIRECT_URI=http://IP_SERVER_KAMU/auth/google/callback
+```
+
+### Wajib disesuaikan di Google Cloud Console
+
+Mengubah `.env` saja **tidak cukup**. Kamu juga harus mendaftarkan URI yang sama di Google Cloud Console:
+
+1. Buka Google Cloud Console project yang dipakai.
+2. Masuk ke **APIs & Services** > **Credentials**.
+3. Buka OAuth 2.0 Client ID yang dipakai aplikasi.
+4. Tambahkan ke **Authorized redirect URIs**:
+   - `http://IP_SERVER_KAMU/auth/google/callback`
+5. Simpan.
+
+Nilai `GOOGLE_REDIRECT_URI` di `.env` harus **sama persis** dengan yang didaftarkan di Google Cloud Console (termasuk `http/https`, IP/domain, port, dan path).
+
+### Catatan Penting: Batasan Google untuk IP Publik
+
+Google OAuth untuk aplikasi web **tidak mengizinkan redirect URI `http://` ke IP publik**. Yang diizinkan tanpa HTTPS hanya `localhost` / `127.0.0.1`.
+
+Artinya:
+- `http://127.0.0.1:8000/auth/google/callback` = boleh untuk lokal.
+- `http://IP_PUBLIK/auth/google/callback` = biasanya **ditolak** oleh Google Console.
+
+### Pilihan Jika Belum Punya Domain
+
+1. **Pakai domain** (paling benar), lalu aktifkan HTTPS. Dengan Caddy ini mudah setelah domain mengarah ke IP server.
+2. **Pakai hostname sementara seperti `sslip.io`/`nip.io`** (tanpa beli domain), contoh:
+   - `APP_URL=https://203.0.113.10.sslip.io`
+   - `GOOGLE_REDIRECT_URI=https://203.0.113.10.sslip.io/auth/google/callback`
+
+   Caddy bisa otomatis membuat sertifikat HTTPS untuk hostname publik seperti ini jika port 80/443 terbuka dan DNS resolvenya mengarah ke IP server. Caddyfile-nya:
+
+   ```caddyfile
+   203.0.113.10.sslip.io {
+       root * /var/www/museum_smkn4/public
+       encode zstd gzip
+       php_fastcgi unix//run/php/php8.4-fpm.sock
+       file_server
+   }
+   ```
+
+   Ganti `203.0.113.10` dengan IP server kamu.
+
+3. **Sementara nonaktifkan login Google** di server sampai domain/HTTPS siap, dan gunakan login email/password biasa.
+
+### Setelah Mengubah `.env`
+
+```bash
+cd /var/www/museum_smkn4
+php artisan config:clear
+php artisan cache:clear
+```
+
+Jika config sudah di-cache:
+
+```bash
+php artisan config:cache
+```
+
+## HTTPS (Production)
+
+### Apakah HTTPS otomatis?
+
+Tergantung provider/layanan:
+
+- **VPS biasa (umumnya Cloudraya VPS/VM)**: HTTPS **tidak otomatis**. Kamu harus memasang sertifikat sendiri.
+- **Kalau ada domain yang mengarah ke IP server**: Caddy bisa membuat dan memperpanjang sertifikat HTTPS otomatis (Let's Encrypt/ZeroSSL) selama port **80** dan **443** terbuka.
+- **Kalau hanya pakai IP publik (tanpa domain)**: sertifikat publik tepercaya biasanya tidak bisa diterbitkan untuk IP saja. Gunakan domain, atau hostname sementara seperti `sslip.io`.
+
+### Opsi A - Punya Domain (paling disarankan)
+
+1. Arahkan DNS domain/subdomain ke IP server (record A).
+2. Pastikan port 80 dan 443 terbuka di firewall/security group.
+3. Ubah Caddyfile:
+
+```caddyfile
+domainkamu.com {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+4. Reload Caddy:
+
+```bash
+sudo caddy fmt --overwrite /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+```
+
+5. Ubah `.env`:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://domainkamu.com
+GOOGLE_REDIRECT_URI=https://domainkamu.com/auth/google/callback
+SESSION_SECURE_COOKIE=true
+```
+
+### Opsi B - Belum Punya Domain (pakai `sslip.io`)
+
+Jika IP publik server kamu `203.0.113.10`, hostname `203.0.113.10.sslip.io` akan resolve ke IP tersebut.
+
+Caddyfile:
+
+```caddyfile
+203.0.113.10.sslip.io {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+`.env`:
+
+```env
+APP_URL=https://203.0.113.10.sslip.io
+GOOGLE_REDIRECT_URI=https://203.0.113.10.sslip.io/auth/google/callback
+SESSION_SECURE_COOKIE=true
+```
+
+Lalu daftarkan redirect URI HTTPS yang sama di Google Cloud Console.
+
+### Cek Firewall/Port
+
+```bash
+sudo ufw status
+sudo ss -tulpn | grep -E ':80|:443'
+```
+
+Jika pakai UFW:
+
+```bash
+sudo ufw allow 80
+sudo ufw allow 443
+sudo ufw reload
+```
+
+Kalau server ada security group (Cloudraya/AWS/dll), buka juga port 80 dan 443 dari panel provider.
+
+### Setelah Mengaktifkan HTTPS
+
+```bash
+cd /var/www/museum_smkn4
+php artisan config:clear
+php artisan cache:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+## Review `.env` Production (contoh yang aman)
+
+Contoh pola yang benar (ganti nilai sesuai server):
+
+```env
+APP_NAME="Museum SMKN 4"
+APP_ENV=production
+APP_KEY=base64:...
+APP_DEBUG=false
+APP_URL=https://domain-atau-ip-sslip
+
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=id_ID
+APP_TIMEZONE=Asia/Jakarta
+
+LOG_CHANNEL=stack
+LOG_STACK=daily
+LOG_LEVEL=warning
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nama_database
+DB_USERNAME=user_database
+DB_PASSWORD=password_kuat
+
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true
+
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REDIRECT_URI=https://domain-atau-ip-sslip/auth/google/callback
+```
+
+Hal yang harus dihindari di production:
+- `APP_DEBUG=true` (membocorkan detail error/konfigurasi).
+- `APP_URL=http://...` saat situs sudah HTTPS.
+- `GOOGLE_REDIRECT_URI` salah ketik (contoh: `http:ippublic/...` tanpa `//`).
+- Memakai user DB `root` untuk aplikasi (lebih aman pakai user khusus dengan hak terbatas).
+- Menaruh secret (`APP_KEY`, password DB, Google secret) di file yang di-commit ke git.
+
+## Jika Provider Sudah Menyediakan Domain + HTTPS Otomatis (Cloudraya/dll)
+
+Beberapa paket VPS menyediakan fitur seperti "3 domain + HTTPS otomatis". Artinya HTTPS bisa sudah ditangani oleh platform/provider untuk domain yang didaftarkan di panel.
+
+### Yang tetap harus kamu lakukan manual
+
+- Menentukan **domain mana** yang dipakai (domain bawaan provider atau domain sendiri).
+- Mengatur DNS/domain di panel provider sampai aktif.
+- Mengatur `.env` Laravel (`APP_URL`, `GOOGLE_REDIRECT_URI`) agar memakai URL HTTPS final.
+- Mengatur **Google Cloud Console** secara manual. Google OAuth **tidak otomatis** mengikuti setting server/provider.
+
+### Yang tidak otomatis
+
+- Redirect URI Google OAuth tidak akan bertambah sendiri. Kamu harus menambahkan URI baru di Google Cloud Console.
+- `.env` Laravel tidak otomatis berubah.
+
+### Jika HTTPS ditangani provider/proxy
+
+Jika HTTPS di-terminate di sisi provider (load balancer/reverse proxy), server aplikasi biasanya cukup menerima HTTP di port 80.
+
+Contoh Caddyfile di server:
+
+```caddyfile
+:80 {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+Tetapi `.env` tetap memakai HTTPS publik:
+
+```env
+APP_URL=https://domain-dari-provider.example
+GOOGLE_REDIRECT_URI=https://domain-dari-provider.example/auth/google/callback
+SESSION_SECURE_COOKIE=true
+```
+
+Pastikan panel/provider meneruskan header `X-Forwarded-Proto: https` agar Laravel mendeteksi request HTTPS dengan benar. Jika URL yang dihasilkan Laravel masih `http://`, pertimbangkan konfigurasi trusted proxies Laravel.
+
+### Jika kamu punya domain sendiri dan Caddy yang menangani HTTPS
+
+Gunakan nama domain di Caddyfile:
+
+```caddyfile
+domainkamu.com {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+Ini hanya bekerja jika DNS domain mengarah ke IP server dan port 80/443 terbuka.
+
+### Kesimpulan singkat
+
+- "HTTPS otomatis" dari provider = sertifikat/domain bisa dibantu provider.
+- Google OAuth redirect URI = tetap setup manual di Google Cloud Console.
+- Gunakan URL final (domain HTTPS) di `APP_URL` dan `GOOGLE_REDIRECT_URI`, bukan campur IP/HTTP.
+
+## Runbook Cepat: Tanpa Domain, HTTPS Sementara (sslip.io)
+
+Gunakan ini jika belum punya domain tapi ingin web publik + HTTPS.
+
+Asumsi:
+- IP publik server: `IP_SERVER` (contoh: `103.123.223.224`)
+- Project: `/var/www/museum_smkn4`
+- PHP-FPM socket: `/run/php/php8.4-fpm.sock`
+
+### 1. Caddyfile
+
+```bash
+sudo env TERM=xterm-256color nano /etc/caddy/Caddyfile
+```
+
+Isi:
+
+```caddyfile
+IP_SERVER.sslip.io {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+Apply:
+
+```bash
+sudo caddy fmt --overwrite /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+```
+
+### 2. Buka port 80/443
+
+```bash
+sudo ufw allow 80
+sudo ufw allow 443
+sudo ufw reload
+```
+
+Pastikan port 80/443 juga terbuka di panel/firewall provider.
+
+### 3. .env
+
+```env
+APP_NAME="Museum SMKN 4"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://IP_SERVER.sslip.io
+
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=id_ID
+APP_TIMEZONE=Asia/Jakarta
+
+LOG_CHANNEL=stack
+LOG_STACK=daily
+LOG_LEVEL=warning
+
+SESSION_SECURE_COOKIE=true
+
+GOOGLE_REDIRECT_URI=https://IP_SERVER.sslip.io/auth/google/callback
+```
+
+Jangan ubah `APP_KEY`, `DB_*`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` kecuali memang perlu.
+
+### 4. Clear/cache Laravel
+
+```bash
+cd /var/www/museum_smkn4
+composer install --no-dev --optimize-autoloader
+php artisan storage:link
+php artisan migrate --force
+php artisan config:clear
+php artisan cache:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+sudo chown -R www-data:www-data storage bootstrap/cache
+```
+
+### 5. Google Cloud Console (manual)
+
+Tambahkan Authorized redirect URI:
+
+```text
+https://IP_SERVER.sslip.io/auth/google/callback
+```
+
+URI harus sama persis dengan `GOOGLE_REDIRECT_URI`.
+
+### 6. Tes
+
+- Buka `https://IP_SERVER.sslip.io`
+- Coba login biasa
+- Coba login Google
+
+Jika gagal, cek:
+
+```bash
+sudo journalctl -u caddy -n 100 --no-pager
+tail -n 100 /var/www/museum_smkn4/storage/logs/laravel.log
+```
+
+## Google Client Baru (Project di Akun Teman)
+
+Jika OAuth Google dibuat ulang di akun Google teman (project baru), maka kredensial lama harus diganti di `.env` server.
+
+Ganti **ketiganya**, jangan cuma salah satu:
+
+```env
+GOOGLE_CLIENT_ID=client_id_baru_dari_google_console
+GOOGLE_CLIENT_SECRET=client_secret_baru_dari_google_console
+GOOGLE_REDIRECT_URI=https://IP_SERVER.sslip.io/auth/google/callback
+```
+
+Ketiga nilai harus berasal dari **OAuth 2.0 Client ID yang sama** di Google Cloud Console project baru. Jangan mencampur `CLIENT_ID` project baru dengan `CLIENT_SECRET` project lama (atau sebaliknya), karena login akan gagal.
+
+Nilai `http://127.0.0.1:8000/auth/google/callback` hanya dipakai untuk lokal. Untuk server produksi/publik, ganti dengan URL HTTPS yang dipakai aplikasi.
+
+### Langkah di Google Cloud Console (project baru)
+
+1. Pilih project baru yang dibuat di akun teman.
+2. Aktifkan Google Identity / OAuth consent screen.
+3. Jika statusnya *Testing*, tambahkan email yang boleh login di **Test users**.
+4. **APIs & Services** → **Credentials**.
+5. Buat/lihat **OAuth 2.0 Client ID**.
+6. Tambahkan Authorized redirect URIs:
+   - `https://IP_SERVER.sslip.io/auth/google/callback`
+   - (opsional untuk lokal) `http://127.0.0.1:8000/auth/google/callback`
+7. Salin `Client ID` dan `Client secret` ke `.env` server.
+
+### Setelah ganti `.env`
+
+```bash
+cd /var/www/museum_smkn4
+php artisan config:clear
+php artisan cache:clear
+php artisan config:cache
+```
+
+### Error umum
+
+- `invalid_client` → Client ID/Secret tidak satu project atau salah salin.
+- `redirect_uri_mismatch` → `GOOGLE_REDIRECT_URI` tidak persis sama dengan Authorized redirect URI di Console.
+- `access_denied` / belum bisa login → OAuth consent screen masih Testing dan email belum masuk Test users.
+
+## Finalisasi: Dari `.env` Sampai Bisa Tidur Nyenyak
+
+Runbook ini dipakai setelah Google Cloud Console sudah diset dan kamu sedang berada di file `.env` server.
+
+Asumsi alamat publik:
+
+```text
+https://103.123.223.224.sslip.io
+```
+
+Jika IP server berbeda, ganti `103.123.223.224` di seluruh perintah di bawah.
+
+### 1. Simpan `.env`
+
+```bash
+cd /var/www/museum_smkn4
+sudo env TERM=xterm-256color nano .env
+```
+
+Pastikan nilai pentingnya:
+
+```env
+APP_NAME="Museum SMKN 4"
+APP_ENV=production
+APP_KEY=base64:...biarkan_nilai_yang_sudah_ada...
+APP_DEBUG=false
+APP_URL=https://103.123.223.224.sslip.io
+
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=id_ID
+APP_TIMEZONE=Asia/Jakarta
+
+LOG_CHANNEL=stack
+LOG_STACK=daily
+LOG_LEVEL=warning
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=database1
+DB_USERNAME=root
+DB_PASSWORD=...biarkan_nilai_yang_sudah_ada...
+
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true
+
+GOOGLE_CLIENT_ID=client_id_dari_google_console
+GOOGLE_CLIENT_SECRET=client_secret_dari_google_console
+GOOGLE_REDIRECT_URI=https://103.123.223.224.sslip.io/auth/google/callback
+```
+
+Jangan mengubah `APP_KEY` dan password DB bila sudah benar. `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` harus berasal dari OAuth Client ID yang sama di Google Console.
+
+### 2. Bersihkan dan bangun ulang cache Laravel
+
+```bash
+cd /var/www/museum_smkn4
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+### 3. Pastikan Caddy dan PHP-FPM aktif
+
+```bash
+sudo systemctl enable --now caddy php8.4-fpm
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+sudo systemctl status caddy php8.4-fpm --no-pager
+```
+
+Caddyfile yang dipakai:
+
+```caddyfile
+103.123.223.224.sslip.io {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+### 4. Pastikan storage dan database siap
+
+```bash
+cd /var/www/museum_smkn4
+php artisan storage:link
+php artisan migrate --force
+sudo chown -R www-data:www-data /var/www/museum_smkn4/storage /var/www/museum_smkn4/bootstrap/cache
+sudo chmod -R 775 /var/www/museum_smkn4/storage /var/www/museum_smkn4/bootstrap/cache
+```
+
+### 5. Uji cepat dari server
+
+```bash
+curl -I https://103.123.223.224.sslip.io
+```
+
+Respons yang diharapkan: `200`, `301`, atau `302`. Jika `000`/timeout, cek port 80/443 dan firewall provider.
+
+### 6. Uji dari browser
+
+1. Buka `https://103.123.223.224.sslip.io` di browser/HP.
+2. Pastikan ikon gembok HTTPS muncul.
+3. Coba login email/password.
+4. Coba login Google memakai **Incognito/Private window**.
+
+### 7. Cek terakhir Google OAuth
+
+- `GOOGLE_REDIRECT_URI` di `.env` **persis sama** dengan Authorized redirect URI di Google Console:
+  ```text
+  https://103.123.223.224.sslip.io/auth/google/callback
+  ```
+- Jika Consent Screen masih **Testing**, email yang dipakai login harus masuk **Test users**.
+- Jika `redirect_uri_mismatch`, berarti ada selisih `http`/`https`, IP/hostname, port, atau tanda `/`.
+
+### 8. Kalau masih error
+
+```bash
+sudo journalctl -u caddy -n 100 --no-pager
+sudo journalctl -u php8.4-fpm -n 100 --no-pager
+tail -n 100 /var/www/museum_smkn4/storage/logs/laravel.log
+```
+
+### Checklist sebelum tidur
+
+- [ ] `.env`: `APP_DEBUG=false`
+- [ ] `.env`: `APP_URL=https://103.123.223.224.sslip.io`
+- [ ] `.env`: `GOOGLE_REDIRECT_URI=https://103.123.223.224.sslip.io/auth/google/callback`
+- [ ] `SESSION_SECURE_COOKIE=true`
+- [ ] `php artisan optimize:clear` + `config:cache` + `route:cache` + `view:cache` sukses
+- [ ] `caddy validate` sukses dan service `caddy`/`php8.4-fpm` aktif
+- [ ] Port 80 dan 443 terbuka di UFW **dan** panel Cloudraya
+- [ ] `curl -I https://103.123.223.224.sslip.io` tidak `000`
+- [ ] Web terbuka dengan HTTPS di HP/browser
+- [ ] Login biasa dan login Google berhasil
