@@ -1,3 +1,10 @@
+# 3.6.4 (14 Desember 2026)
+
+- fix: memperbaiki error `curl (35) ... tlsv1 alert internal error` saat membuka HTTPS `sslip.io`.
+- update: menjelaskan bahwa error terjadi pada handshake TLS, bukan pada Laravel/database/Google OAuth.
+- update: menambahkan diagnosa service Caddy, port 80/443, DNS, log ACME, dan port-forward Cloudraya.
+- update: menambahkan langkah hapus sertifikat lama, alternatif `nip.io`, dan verifikasi akhir dengan `openssl s_client`.
+
 # 3.6.3 (14 Desember 2026)
 
 - feat: menambahkan runbook install ulang server dari nol: hapus folder project, clone ulang, restore `.env`, migrate, dan perapian permission.

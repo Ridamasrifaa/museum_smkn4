@@ -1039,3 +1039,143 @@ Lalu buka browser:
 
 - Database `museum-karya` dan user `museum_user` **tidak dihapus**, jadi tidak perlu buat ulang.
 - Dua commit terakhir di lokal (`f91adc5`, `9caa161`) berisi dokumentasi saja dan belum di-push, jadi `DevOps.md` tidak ikut ter-clone dari GitHub. Gunakan panduan ini langsung dari chat.
+
+## Bug: `curl: (35) TLS connect error: ... tlsv1 alert internal error`
+
+### Arti error
+
+Error ini terjadi saat **handshake TLS**, sebelum Laravel dipanggil. Jadi bukan error database, bukan error kode aplikasi, dan bukan error Google OAuth.
+
+```text
+curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error
+```
+
+- `curl (35)` = gagal saat negosiasi SSL/TLS.
+- `tlsv1 alert internal error` = pihak server yang menerima koneksi mengirim fatal alert `internal_error` dan memutus handshake.
+
+Artinya: belum ada pihak yang siap menyajikan sertifikat TLS untuk hostname `103.123.223.224.sslip.io`. Paling sering disebabkan oleh:
+
+1. Service Caddy tidak jalan/config error.
+2. Port 80/443 tertutup atau salah port-forward di panel provider.
+3. Caddy gagal mengambil sertifikat otomatis (ACME HTTP-01) karena port 80 tidak bisa diakses publik.
+4. Ada proxy/edge HTTPS provider yang menjawab lebih dulu dan belum mengenal hostname `sslip.io`.
+5. DNS `sslip.io` tidak resolve ke IP server.
+
+### Diagnosa cepat
+
+Jalankan di server:
+
+```bash
+sudo systemctl status caddy php8.4-fpm --no-pager
+sudo ss -tulpn | grep -E ':80|:443'
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo journalctl -u caddy -n 200 --no-pager
+dig +short 103.123.223.224.sslip.io
+curl -vI --http1.1 https://103.123.223.224.sslip.io
+```
+
+Cek juga dari HP/jaringan lain, karena kadang error hanya terjadi karena hairpin NAT saat `curl` dijalankan dari server sendiri.
+
+### Interpretasi
+
+- `caddy` tidak `active (running)` → nyalakan/perbaiki config dulu.
+- `ss` tidak menampilkan `:80`/`:443` → port belum didengar Caddy/proxy.
+- `dig` tidak mengembalikan `103.123.223.224` → DNS/`sslip.io` bermasalah.
+- Log Caddy berisi `acme`, `challenge`, `403`, `timeout`, `connection refused` → port 80/443 atau port-forward bermasalah.
+- `curl --http1.1` berhasil tapi HTTP/2 gagal → kemungkinan ada proxy depan yang bermasalah.
+
+### Perbaikan utama: nyalakan Caddy dan pastikan port publik
+
+```bash
+sudo systemctl enable --now caddy php8.4-fpm
+sudo caddy fmt --overwrite /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl restart caddy
+sudo ufw allow 80
+sudo ufw allow 443
+sudo ufw reload
+sudo systemctl status caddy php8.4-fpm --no-pager
+```
+
+Di panel **Cloudraya**, pastikan:
+
+- inbound firewall terbuka untuk port **80** dan **443**;
+- port forward publik **80 → VM port 80**;
+- port forward publik **443 → VM port 443**.
+
+Kalau port 443 di-forward ke port lain (misal 80), TLS handshake akan gagal dengan error seperti ini.
+
+### Pastikan Caddyfile memakai hostname, bukan IP
+
+```caddyfile
+103.123.223.224.sslip.io {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+Caddy hanya bisa minta sertifikat otomatis untuk **nama host**, bukan untuk IP polos.
+
+### Kalau sertifikat lama gagal/corrupt
+
+Hapus sertifikat lama untuk hostname tersebut agar Caddy mengambil ulang:
+
+```bash
+sudo systemctl stop caddy
+sudo rm -rf /var/lib/caddy/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/103.123.223.224.sslip.io
+sudo systemctl start caddy
+sudo journalctl -u caddy -f
+```
+
+Tunggu sampai muncul log bahwa sertifikat berhasil diperbarui, lalu tekan `Ctrl+C`.
+
+### Kalau provider menyediakan HTTPS/edge proxy
+
+Jika Cloudraya sudah meng-terminasi HTTPS di depan (fitur "domain + HTTPS otomatis"), ada dua pilihan:
+
+1. Daftarkan hostname `103.123.223.224.sslip.io` di panel provider agar edge mengenalnya, atau
+2. Matikan mode proxy/edge untuk IP ini supaya traffic 80/443 masuk langsung ke Caddy.
+
+Kalau edge tetap dipakai dan Caddy di server hanya menerima HTTP, Caddyfile cukup:
+
+```caddyfile
+:80 {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+Tetapi `.env` tetap:
+
+```env
+APP_URL=https://103.123.223.224.sslip.io
+SESSION_SECURE_COOKIE=true
+GOOGLE_REDIRECT_URI=https://103.123.223.224.sslip.io/auth/google/callback
+```
+
+### Alternatif kalau `sslip.io` diblokir provider
+
+Ganti ke `nip.io`:
+
+- `103.123.223.224.nip.io`
+- Caddyfile, `APP_URL`, dan `GOOGLE_REDIRECT_URI` ikut diganti.
+- Daftarkan ulang redirect URI di Google Console.
+
+### Verifikasi akhir
+
+```bash
+curl -vI https://103.123.223.224.sslip.io
+echo | openssl s_client -connect 103.123.223.224:443 -servername 103.123.223.224.sslip.io 2>/dev/null | openssl x509 -noout -subject -issuer -dates
+```
+
+Yang diharapkan:
+
+- `HTTP/1.1 200` / `301` / `302`
+- certificate subject/issuer sesuai hostname (misalnya Let's Encrypt)
+- tidak ada `tlsv1 alert internal error`
+
+Terakhir, buka `https://103.123.223.224.sslip.io` di browser/HP dan coba login biasa + login Google.
