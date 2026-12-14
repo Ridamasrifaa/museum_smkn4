@@ -883,3 +883,159 @@ ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWOR
 ```
 
 Ini bisa berhasil, tapi melemahkan keamanan dan menyimpan kredensial root di `.env`. Lebih baik pakai user khusus seperti di atas.
+
+## Install Ulang dari Nol (Hapus Folder, Clone, Setup)
+
+Gunakan ini kalau konfigurasi sudah terlalu berantakan dan ingin mulai bersih. Yang dihapus **hanya folder project**, bukan database MariaDB.
+
+### 0. Backup dulu (wajib kalau ada data penting)
+
+```bash
+sudo cp /var/www/museum_smkn4/.env /root/museum_env_backup.env
+sudo cp -r /var/www/museum_smkn4/storage/app/public /root/museum_uploads_backup
+sudo mariadb-dump museum-karya > /root/museum-karya_backup.sql
+```
+
+### 1. Hapus folder project lama
+
+```bash
+sudo systemctl stop caddy
+sudo rm -rf /var/www/museum_smkn4
+sudo ls -la /var/www
+```
+
+Pastikan path persis `/var/www/museum_smkn4` (tanpa wildcard).
+
+### 2. Clone ulang repo
+
+```bash
+cd /var/www
+sudo git clone https://github.com/Ridamasrifaa/museum_smkn4.git
+sudo chown -R www-data:www-data /var/www/museum_smkn4
+cd /var/www/museum_smkn4
+git branch --show-current
+```
+
+Branch harus `main`.
+
+### 3. Siapkan `.env`
+
+Kalau punya backup:
+
+```bash
+sudo cp /root/museum_env_backup.env /var/www/museum_smkn4/.env
+```
+
+Kalau tidak ada backup:
+
+```bash
+sudo cp .env.example .env
+```
+
+Lalu edit dan pastikan:
+
+```env
+APP_NAME="Museum SMKN 4"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://103.123.223.224.sslip.io
+
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=id_ID
+APP_TIMEZONE=Asia/Jakarta
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=museum-karya
+DB_USERNAME=museum_user
+DB_PASSWORD=password_kuat_anda
+
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true
+
+GOOGLE_REDIRECT_URI=https://103.123.223.224.sslip.io/auth/google/callback
+```
+
+`GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` diisi dari OAuth Client ID yang sama di Google Console. Jangan jalankan `php artisan key:generate` kalau `APP_KEY` sudah ada dari backup.
+
+### 4. Install dependency dan setup Laravel
+
+Dependency PHP/Composer/Caddy sudah terpasang, jadi langsung:
+
+```bash
+cd /var/www/museum_smkn4
+composer install --no-dev --optimize-autoloader
+php artisan storage:link
+php artisan migrate --force
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+Kalau memakai backup upload:
+
+```bash
+sudo cp -r /root/museum_uploads_backup/* /var/www/museum_smkn4/storage/app/public/
+```
+
+### 5. Rapikan permission
+
+```bash
+sudo chown -R www-data:www-data /var/www/museum_smkn4
+sudo find /var/www/museum_smkn4/storage /var/www/museum_smkn4/bootstrap/cache -type d -exec chmod 775 {} \;
+sudo find /var/www/museum_smkn4/storage /var/www/museum_smkn4/bootstrap/cache -type f -exec chmod 664 {} \;
+sudo -u www-data test -w /var/www/museum_smkn4/storage && echo "storage OK"
+sudo -u www-data test -w /var/www/museum_smkn4/bootstrap/cache && echo "bootstrap/cache OK"
+```
+
+### 6. Caddy + HTTPS gratis via sslip.io
+
+```bash
+sudo env TERM=xterm-256color nano /etc/caddy/Caddyfile
+```
+
+Isi:
+
+```caddyfile
+103.123.223.224.sslip.io {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+Terapkan:
+
+```bash
+sudo caddy fmt --overwrite /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo ufw allow 80
+sudo ufw allow 443
+sudo ufw reload
+sudo systemctl enable --now php8.4-fpm
+sudo systemctl restart caddy
+sudo systemctl status caddy php8.4-fpm --no-pager
+```
+
+Port 80 dan 443 juga harus dibuka di panel Cloudraya.
+
+### 7. Tes akhir
+
+```bash
+curl -I https://103.123.223.224.sslip.io
+php artisan migrate:status
+```
+
+Lalu buka browser:
+- `https://103.123.223.224.sslip.io`
+- login biasa
+- login Google (Incognito)
+
+### Catatan
+
+- Database `museum-karya` dan user `museum_user` **tidak dihapus**, jadi tidak perlu buat ulang.
+- Dua commit terakhir di lokal (`f91adc5`, `9caa161`) berisi dokumentasi saja dan belum di-push, jadi `DevOps.md` tidak ikut ter-clone dari GitHub. Gunakan panduan ini langsung dari chat.

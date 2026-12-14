@@ -1,3 +1,10 @@
+# 3.6.3 (14 Desember 2026)
+
+- feat: menambahkan runbook install ulang server dari nol: hapus folder project, clone ulang, restore `.env`, migrate, dan perapian permission.
+- update: mencatat backup `.env`, upload, dan dump database sebelum menghapus folder.
+- update: mencatat konfigurasi ulang Caddy + HTTPS gratis `sslip.io` setelah clone.
+- update: menegaskan database `museum-karya` dan user `museum_user` tidak ikut dihapus.
+
 # 3.6.2 (14 Desember 2026)
 
 - fix: memperbaiki error `SQLSTATE[HY000] [1698] Access denied for user 'root'@'localhost'` saat menjalankan `php artisan optimize:clear` di server.
