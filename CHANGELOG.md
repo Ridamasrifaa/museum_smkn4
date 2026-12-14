@@ -1,3 +1,10 @@
+# 3.6.5 (14 Desember 2026)
+
+- fix: memperbaiki error TLS internal error yang disebabkan port forward Cloudra NAT tidak memakai port 80/443 standar.
+- update: mencatat IP publik yang benar `103.155.224.225` dan pemetaan port `36120 → 443`, `37422 → 80`.
+- update: mengarahkan solusi ke domain + HTTPS otomatis Cloudra dan mengubah Caddy menjadi listener `:80`.
+- update: menjelaskan kenapa `sslip.io` tidak bisa dipakai pada skema NAT dengan edge HTTPS Cloudra.
+
 # 3.6.4 (14 Desember 2026)
 
 - fix: memperbaiki error `curl (35) ... tlsv1 alert internal error` saat membuka HTTPS `sslip.io`.

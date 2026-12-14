@@ -1179,3 +1179,138 @@ Yang diharapkan:
 - tidak ada `tlsv1 alert internal error`
 
 Terakhir, buka `https://103.123.223.224.sslip.io` di browser/HP dan coba login biasa + login Google.
+
+## Bug: TLS internal error pada VPS NAT Cloudra (port forward bukan 80/443)
+
+### Fakta dari panel Cloudra
+
+IP publik VPS bukan `103.123.223.224`, melainkan:
+
+```text
+103.155.224.225
+```
+
+Port forward yang aktif:
+
+| Public address | VPS port |
+|---|---:|
+| `103.155.224.225:29735` | `22` (SSH) |
+| `103.155.224.225:36120` | `443` |
+| `103.155.224.225:37422` | `80` |
+
+Artinya:
+- port **443 publik tidak diteruskan ke VPS 443**; yang diteruskan adalah `36120 → 443`;
+- port **80 publik tidak diteruskan ke VPS 80**; yang diteruskan adalah `37422 → 80`;
+- panel menunjukkan **Domains: 0 / 3** dan fitur "Serve a website from your VPS over HTTPS without opening a public port".
+
+Jadi saat `curl https://103.155.224.225.sslip.io` mengetuk port 443 standar, yang menjawab adalah **edge HTTPS Cloudra**, bukan Caddy di VPS. Karena belum ada domain yang didaftarkan di panel, edge mengirim `tlsv1 alert internal error`.
+
+Status `php8.4-fpm` menunjukkan `Requests: 0`, yang mengonfirmasi request tidak pernah sampai ke aplikasi.
+
+### Kesimpulan
+
+Ini bukan bug Laravel, bukan bug Caddy, dan bukan bug DB. Ini karena:
+1. IP/hostname yang dipakai di konfigurasi sebelumnya salah (`103.123.223.224` vs `103.155.224.225`).
+2. VPS Cloudra memakai NAT dengan port publik acak, bukan 80/443.
+3. Belum ada domain yang diaktifkan di panel Cloudra.
+
+### Solusi paling benar: pakai domain + HTTPS otomatis dari Cloudra
+
+Karena Cloudra menyediakan hingga 3 domain dengan HTTPS otomatis, gunakan itu, bukan `sslip.io`.
+
+#### 1. Di panel Cloudra
+
+- Buka **VPS NAT → Domains (0 / 3)**.
+- Tambahkan domain/subdomain yang disediakan panel.
+- Arahkan ke **VPS port 80** (web server internal).
+- Tunggu status HTTPS aktif.
+
+Misalnya domain yang didapat: `museum-smkn4.xyz.cloudra.id` (ikuti nama yang benar-benar muncul di panel).
+
+#### 2. Di server, ubah Caddyfile
+
+Karena HTTPS di-terminasi di edge Cloudra, Caddy di VPS cukup melayani HTTP:
+
+```bash
+sudo env TERM=xterm-256color nano /etc/caddy/Caddyfile
+```
+
+Isi:
+
+```caddyfile
+:80 {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+Terapkan:
+
+```bash
+sudo caddy fmt --overwrite /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl enable --now caddy php8.4-fpm
+sudo systemctl restart caddy
+sudo systemctl status caddy php8.4-fpm --no-pager
+```
+
+#### 3. Ubah `.env`
+
+```bash
+cd /var/www/museum_smkn4
+sudo env TERM=xterm-256color nano .env
+```
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://NAMA_DOMAIN_DARI_CLOUDRA
+
+SESSION_SECURE_COOKIE=true
+GOOGLE_REDIRECT_URI=https://NAMA_DOMAIN_DARI_CLOUDRA/auth/google/callback
+```
+
+Lalu:
+
+```bash
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+#### 4. Google Cloud Console
+
+Tambahkan Authorized redirect URI yang persis sama:
+
+```text
+https://NAMA_DOMAIN_DARI_CLOUDRA/auth/google/callback
+```
+
+#### 5. Tes
+
+```bash
+curl -I https://NAMA_DOMAIN_DARI_CLOUDRA
+```
+
+Lalu buka di browser HP.
+
+### Kenapa `sslip.io` tidak bisa dipakai di sini
+
+`sslip.io` butuh ACME challenge:
+- HTTP-01 → publik harus mengakses `http://host/.well-known/...` di port **80**;
+- TLS-ALPN-01 → publik harus mengakses port **443**.
+
+Di Cloudra NAT, port 80 publik tidak diteruskan ke VPS 80 (malah `37422 → 80`) dan port 443 dipakai edge. Jadi Caddy tidak bisa mendapat sertifikat untuk `103.155.224.225.sslip.io`.
+
+Kalau tetap memaksa, hasilnya:
+- sertifikat tidak pernah terbit, atau
+- harus pakai `https://103.155.224.225.sslip.io:36120` dengan self-signed → browser tetap memperingatkan tidak aman.
+
+Maka gunakan domain bawaan Cloudra yang HTTPS-nya sudah otomatis.
+
+### Catatan port forward
+
+Form `VPS port 8080 / Web server` di screenshot tidak perlu ditambahkan. Caddy listener di VPS adalah port 80, bukan 8080. Yang dibutuhkan adalah domain di panel Cloudra yang mengarah ke VPS port 80.
