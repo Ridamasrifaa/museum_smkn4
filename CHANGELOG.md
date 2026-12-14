@@ -1,3 +1,10 @@
+# 3.6.6 (14 Desember 2026)
+
+- feat: menambahkan mode deploy tanpa domain memakai port forward Cloudra yang sudah ada.
+- update: mencatat akses HTTP publik lewat `103.155.224.225:37422` dengan Caddy listener `:80`.
+- update: menyesuaikan `APP_URL`, `SESSION_SECURE_COOKIE`, dan `GOOGLE_REDIRECT_URI` untuk mode port forward.
+- update: menambahkan opsi HTTPS self-signed lewat port `36120` beserta konsekuensi peringatan browser.
+
 # 3.6.5 (14 Desember 2026)
 
 - fix: memperbaiki error TLS internal error yang disebabkan port forward Cloudra NAT tidak memakai port 80/443 standar.

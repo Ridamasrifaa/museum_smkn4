@@ -1314,3 +1314,121 @@ Maka gunakan domain bawaan Cloudra yang HTTPS-nya sudah otomatis.
 ### Catatan port forward
 
 Form `VPS port 8080 / Web server` di screenshot tidak perlu ditambahkan. Caddy listener di VPS adalah port 80, bukan 8080. Yang dibutuhkan adalah domain di panel Cloudra yang mengarah ke VPS port 80.
+
+## Mode Tanpa Domain: Jalankan Langsung Lewat Port Forward Cloudra
+
+Gunakan ini kalau tidak mau daftar domain/pointing DNS. Web tetap bisa dibuka publik memakai port forward yang sudah ada, dan Caddy tetap menjadi web server.
+
+### Fakta port forward yang aktif
+
+| Public address | VPS port | Fungsi |
+|---|---:|---|
+| `103.155.224.225:29735` | `22` | SSH |
+| `103.155.224.225:36120` | `443` | HTTPS (self-signed jika dipakai) |
+| `103.155.224.225:37422` | `80` | HTTP (disarankan) |
+
+### Opsi 1 - HTTP publik (paling sederhana, disarankan)
+
+#### Caddyfile
+
+```bash
+sudo env TERM=xterm-256color nano /etc/caddy/Caddyfile
+```
+
+Isi:
+
+```caddyfile
+:80 {
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+Terapkan:
+
+```bash
+sudo caddy fmt --overwrite /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl enable --now caddy php8.4-fpm
+sudo systemctl restart caddy
+sudo ss -tulpn | grep ':80'
+curl -I http://127.0.0.1
+curl -I http://103.155.224.225:37422
+```
+
+#### `.env`
+
+```bash
+cd /var/www/museum_smkn4
+sudo env TERM=xterm-256color nano .env
+```
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=http://103.155.224.225:37422
+
+SESSION_SECURE_COOKIE=false
+GOOGLE_REDIRECT_URI=http://103.155.224.225:37422/auth/google/callback
+```
+
+Lalu:
+
+```bash
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+#### Buka web
+
+```text
+http://103.155.224.225:37422
+```
+
+Sekarang request akan sampai ke Caddy → PHP-FPM → Laravel (status `Requests` di `php8.4-fpm` tidak lagi 0).
+
+#### Catatan Google OAuth
+
+Google **tidak mengizinkan** redirect URI `http://` ke IP publik. Jadi login Google belum bisa dipakai di mode ini. Untuk sementara:
+- pakai login email/password, atau
+- sembunyikan tombol Google di `resources/views/auth/login.blade.php` bila ingin menghindari error `redirect_uri_mismatch`.
+
+Jangan hapus kredensial Google dari `.env` kecuali memang tidak dipakai sama sekali.
+
+### Opsi 2 - HTTPS self-signed lewat port 36120
+
+Kalau tetap ingin HTTPS tanpa domain, Caddy bisa memakai sertifikat internal:
+
+```caddyfile
+:443 {
+    tls internal
+    root * /var/www/museum_smkn4/public
+    encode zstd gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+```
+
+`.env`:
+
+```env
+APP_URL=https://103.155.224.225:36120
+SESSION_SECURE_COOKIE=true
+GOOGLE_REDIRECT_URI=https://103.155.224.225:36120/auth/google/callback
+```
+
+Akses:
+
+```text
+https://103.155.224.225:36120
+```
+
+Browser akan menyatakan sertifikat tidak tepercaya karena self-signed. Ini normal tanpa domain. Klik **Advanced → Proceed** untuk mengabaikan. Google login tetap tidak bisa dipakai karena IP publik bukan hostname yang diizinkan Google.
+
+### Rekomendasi
+
+Pakai **Opsi 1** dulu supaya web jalan dan stabil. Setelah nanti punya domain, baru beralih ke domain + HTTPS otomatis Cloudra/Caddy dan mengaktifkan kembali Google login.
