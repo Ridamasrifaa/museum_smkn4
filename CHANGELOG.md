@@ -1,3 +1,9 @@
+# 3.6.8 (15 Desember 2026)
+
+- fix: memperbaiki urutan data changelog di `public/assets/js/app.js` agar versi terbaru (v1.1) tampil di atas v1.0.
+- update: menampilkan semua riwayat pembaruan sekaligus pada modal Tentang, bukan hanya satu versi.
+- update: menyembunyikan bagian perbaikan bug pada modal changelog dan hanya menampilkan fitur & pembaruan.
+
 # 3.6.7 (15 Desember 2026)
 
 - fix: mengubah angkatan otomatis saat meluluskan siswa kelas XII menjadi tahun berjalan dikurangi 3.
@@ -7,14 +13,14 @@
 # 3.6.6 (14 Desember 2026)
 
 - feat: menambahkan mode deploy tanpa domain memakai port forward Cloudra yang sudah ada.
-- update: mencatat akses HTTP publik lewat `103.155.224.225:37422` dengan Caddy listener `:80`.
+- update: mencatat akses HTTP publik lewat `ip` dengan Caddy listener `:80`.
 - update: menyesuaikan `APP_URL`, `SESSION_SECURE_COOKIE`, dan `GOOGLE_REDIRECT_URI` untuk mode port forward.
-- update: menambahkan opsi HTTPS self-signed lewat port `36120` beserta konsekuensi peringatan browser.
+- update: menambahkan opsi HTTPS self-signed lewat port `ip` beserta konsekuensi peringatan browser.
 
 # 3.6.5 (14 Desember 2026)
 
 - fix: memperbaiki error TLS internal error yang disebabkan port forward Cloudra NAT tidak memakai port 80/443 standar.
-- update: mencatat IP publik yang benar `103.155.224.225` dan pemetaan port `36120 → 443`, `37422 → 80`.
+- update: mencatat IP publik yang benar `ip` dan pemetaan port `allow`, `allow`.
 - update: mengarahkan solusi ke domain + HTTPS otomatis Cloudra dan mengubah Caddy menjadi listener `:80`.
 - update: menjelaskan kenapa `sslip.io` tidak bisa dipakai pada skema NAT dengan edge HTTPS Cloudra.
 

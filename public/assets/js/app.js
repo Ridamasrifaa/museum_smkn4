@@ -1,37 +1,53 @@
 function openChangelogModal() {
     const modal = document.getElementById("changelogModal");
+    if (!modal) return;
     modal.classList.remove("opacity-0", "pointer-events-none");
-    document.getElementById("changelogContent").classList.remove("scale-95");
-    document.getElementById("changelogContent").classList.add("scale-100");
+    const content = document.getElementById("changelogContent");
+    if (content) {
+        content.classList.remove("scale-95");
+        content.classList.add("scale-100");
+    }
 }
+
 function closeChangelogModal() {
     const modal = document.getElementById("changelogModal");
-    document.getElementById("changelogContent").classList.remove("scale-100");
-    document.getElementById("changelogContent").classList.add("scale-95");
+    if (!modal) return;
+    const content = document.getElementById("changelogContent");
+    if (content) {
+        content.classList.remove("scale-100");
+        content.classList.add("scale-95");
+    }
     modal.classList.add("opacity-0", "pointer-events-none");
 }
+
 window.addEventListener("click", function (e) {
     if (e.target.id === "changelogModal") closeChangelogModal();
 });
+
 document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeChangelogModal();
 });
 
 document.addEventListener("DOMContentLoaded", function () {
-    // Data Riwayat Update (Tanpa Catatan Bug Internal)
+    // Data riwayat update: urutkan dari versi terbaru ke versi lama.
     const changelogData = [
         {
-            version: "v1.0",
-            date: "16 Desember 2026",
+            version: "v1.1",
+            date: "15 Desember 2026",
             features: [
                 "Merilis platform awal Museum Karya SMKN 4 Tasikmalaya",
                 "Menambahkan menu Beranda, Karya, Artikel, dan Tentang",
                 "Integrasi mode tema Terang/Gelap (Dark/Light mode)",
+                "Menambahkan media sosial Instagram di profil siswa",
             ],
-            bugs: [
-                "Memperbaiki error saat pertama kali tombol dark mode ditekan",
-                "Membersihkan console log yang tidak terpakai pada skrip utama",
-                "Membersihkan semuanya",
+        },
+        {
+            version: "v1.0",
+            date: "14 Desember 2026",
+            features: [
+                "Merilis platform awal Museum Karya SMKN 4 Tasikmalaya",
+                "Menambahkan menu Beranda, Karya, Artikel, dan Tentang",
+                "Integrasi mode tema Terang/Gelap (Dark/Light mode)",
             ],
         },
     ];
@@ -42,7 +58,7 @@ document.addEventListener("DOMContentLoaded", function () {
         versionEl.textContent = changelogData[0].version;
     }
 
-    // Render HTML untuk Modal Changelog
+    // Render HTML untuk modal changelog (semua versi ditampilkan)
     const changelogList = document.getElementById("changelogList");
     if (changelogList) {
         changelogList.innerHTML = changelogData
@@ -53,12 +69,11 @@ document.addEventListener("DOMContentLoaded", function () {
                             <span class="px-2.5 py-0.5 bg-yellow-300 text-black font-black text-xs border border-black rounded">${item.version}</span>
                             <span class="text-xs font-bold text-gray-500 dark:text-gray-400">${item.date}</span>
                         </div>
-                        
-                        <!-- Daftar Fitur -->
+
                         <div class="mt-2">
-                            <p class="text-xs font-black uppercase text-black dark:text-white mb-1">✨ Fitur & Pembaruan:</p>
+                            <p class="text-xs font-black uppercase text-black dark:text-white mb-1">✨ Fitur &amp; Pembaruan:</p>
                             <ul class="list-disc list-inside text-xs font-medium space-y-1 text-gray-700 dark:text-gray-300">
-                                ${item.features.map((f) => `<li>${f}</li>`).join("")}
+                                ${(item.features || []).map((f) => `<li>${f}</li>`).join("")}
                             </ul>
                         </div>
                     </div>
