@@ -1,3 +1,18 @@
+# CHANGELOG
+
+## 1.1 15 Desember 2026:
+- feat: menambahkan media sosial Instagram di profil siswa.
+- update: memperbarui tampilan modal riwayat pembaruan agar menampilkan semua versi.
+- update: merapikan urutan versi changelog dari terbaru ke terlama.
+- fix: memperbaiki urutan data changelog yang tidak sesuai di modal Tentang.
+
+## 1.0 14 Desember 2026:
+- feat: merilis platform awal Museum Karya SMKN 4 Tasikmalaya.
+- feat: menambahkan menu Beranda, Karya, Artikel, dan Tentang.
+- update: menambahkan integrasi mode tema Terang/Gelap (Dark/Light mode).
+
+---
+
 # 3.6.8 (15 Desember 2026)
 
 - fix: memperbaiki urutan data changelog di `public/assets/js/app.js` agar versi terbaru (v1.1) tampil di atas v1.0.
