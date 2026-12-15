@@ -29,8 +29,24 @@ document.addEventListener("keydown", function (e) {
 });
 
 document.addEventListener("DOMContentLoaded", function () {
-    // Data riwayat update: urutkan dari versi terbaru ke versi lama.
+    // Data riwayat update diurutkan dari versi terbaru ke versi lama.
+    // Catatan pengembang: daftar "bugs" sengaja disimpan di source ini sebagai
+    // catatan internal dan tidak dirender pada modal yang dilihat pengunjung.
     const changelogData = [
+        {
+            version: "v1.2",
+            date: "15 Desember 2026",
+            features: [
+                "Menambahkan penghapusan komentar yang melanggar aturan oleh admin dan superadmin pada halaman karya.",
+                "Memastikan komentar yang dihapus tidak lagi terlihat oleh pengguna lain beserta balasannya.",
+                "Merapikan penulisan angkatan alumni dan tampilan riwayat pembaruan pada halaman Tentang.",
+            ],
+            bugs: [
+                "Mencegah komentar yang sudah dihapus tetap muncul setelah halaman dimuat ulang.",
+                "Menyelaraskan jumlah komentar dengan komentar dan balasan yang benar-benar terhapus.",
+                "Memperbaiki urutan data versi pada modal riwayat pembaruan.",
+            ],
+        },
         {
             version: "v1.1",
             date: "15 Desember 2026",
@@ -39,6 +55,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Menambahkan menu Beranda, Karya, Artikel, dan Tentang",
                 "Integrasi mode tema Terang/Gelap (Dark/Light mode)",
                 "Menambahkan media sosial Instagram di profil siswa",
+            ],
+            bugs: [
+                "Memperbaiki error saat pertama kali tombol dark mode ditekan",
+                "Membersihkan console log yang tidak terpakai pada skrip utama",
+                "Membersihkan kode dan struktur yang tidak terpakai",
+                "Memperbaiki AppServiceProvider supaya bisa HTTPS",
+                "Memperbaiki bug migrasi pada tabel session",
+                "Memperbaiki underline navbar",
             ],
         },
         {
@@ -49,6 +73,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Menambahkan menu Beranda, Karya, Artikel, dan Tentang",
                 "Integrasi mode tema Terang/Gelap (Dark/Light mode)",
             ],
+            bugs: [
+                "Memperbaiki error saat pertama kali tombol dark mode ditekan",
+                "Membersihkan console log yang tidak terpakai pada skrip utama",
+                "Membersihkan kode dan struktur yang tidak terpakai",
+                "Memperbaiki AppServiceProvider supaya bisa HTTPS",
+                "Memperbaiki bug migrasi pada tabel session",
+            ],
         },
     ];
 
@@ -58,7 +89,8 @@ document.addEventListener("DOMContentLoaded", function () {
         versionEl.textContent = changelogData[0].version;
     }
 
-    // Render HTML untuk modal changelog (semua versi ditampilkan)
+    // Render HTML untuk modal changelog (semua versi ditampilkan).
+    // Bagian "bugs" sengaja tidak ikut dirender untuk pengunjung.
     const changelogList = document.getElementById("changelogList");
     if (changelogList) {
         changelogList.innerHTML = changelogData

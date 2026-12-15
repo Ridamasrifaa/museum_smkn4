@@ -524,8 +524,13 @@
                 : document.querySelector(`.comment-item[data-id="${id}"]`);
             if (item) item.remove();
 
+            // Komentar induk yang dihapus ikut membawa balasannya, jadi pakai
+            // jumlah dari server agar angka "X Komentar" tetap akurat.
             const countEl = document.getElementById('comment-count');
-            if (countEl) countEl.textContent = Math.max(0, parseInt(countEl.textContent || '0', 10) - 1);
+            if (countEl) {
+                const deleted = Number(data.deleted_count || 1);
+                countEl.textContent = Math.max(0, parseInt(countEl.textContent || '0', 10) - deleted);
+            }
 
             // Kalau komentar tinggal kosong, tampilkan pesan "belum ada komentar"
             if (container && !container.querySelector('.comment-item')) {
