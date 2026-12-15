@@ -1,3 +1,9 @@
+# 3.6.7 (15 Desember 2026)
+
+- fix: mengubah angkatan otomatis saat meluluskan siswa kelas XII menjadi tahun berjalan dikurangi 3.
+- update: menyesuaikan teks modal admin agar menampilkan angkatan otomatis tahun berjalan dikurangi 3.
+- update: menyesuaikan test Update 7 dan Update 9 dengan perhitungan angkatan baru.
+
 # 3.6.6 (14 Desember 2026)
 
 - feat: menambahkan mode deploy tanpa domain memakai port forward Cloudra yang sudah ada.

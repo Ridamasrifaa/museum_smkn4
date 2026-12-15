@@ -66,7 +66,7 @@ class Update7SiswaTest extends TestCase
         $alumni = User::withTrashed()->find($siswa->id);
         $this->assertNotSame('lulus@example.test', $alumni->email);
         $this->assertNull($alumni->google_id);
-        $this->assertSame(now()->year, (int) $alumni->angkatan);
+        $this->assertSame(now()->year - 3, (int) $alumni->angkatan);
 
         // Daftar siswa aktif tidak lagi memuat alumni.
         $this->actingAs($admin)

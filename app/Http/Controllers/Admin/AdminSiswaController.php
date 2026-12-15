@@ -83,13 +83,13 @@ class AdminSiswaController extends Controller
             return back()->with('error', 'Hanya siswa kelas XII yang dapat diluluskan.');
         }
 
-        // Catat tahun lulus otomatis, lepaskan email & Google ID agar bisa
-        // dipakai lagi untuk pendaftaran, lalu soft delete akun. Karya dan
-        // profil tetap tersimpan sebagai alumni.
+        // Catat tahun angkatan otomatis (tahun sekarang dikurangi 3), lepaskan
+        // email & Google ID agar bisa dipakai lagi untuk pendaftaran, lalu soft
+        // delete akun. Karya dan profil tetap tersimpan sebagai alumni.
         $user->forceFill([
             'email'     => 'deleted.' . $user->id . '.' . Str::lower(Str::random(8)) . '@example.invalid',
             'google_id' => null,
-            'angkatan'  => now()->year,
+            'angkatan'  => now()->year - 3,
         ])->save();
 
         $user->delete();

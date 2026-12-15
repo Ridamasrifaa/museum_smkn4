@@ -162,7 +162,7 @@
                     Akun siswa akan dinonaktifkan, tetapi karya dan profilnya tetap tersimpan sebagai alumni. Email akun dilepas agar bisa dipakai untuk pendaftaran siswa baru.
                 </p>
                 <p class="text-sm font-bold text-gray-800 bg-yellow-100 border-2 border-black rounded-xl px-3 py-2">
-                    Angkatan dicatat otomatis: <span class="font-black">{{ now()->year }}</span>
+                    Angkatan dicatat otomatis: <span class="font-black">{{ now()->year - 3 }}</span>
                 </p>
             </div>
 

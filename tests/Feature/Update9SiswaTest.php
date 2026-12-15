@@ -10,7 +10,7 @@ use Tests\TestCase;
 /**
  * Update 9 siswa:
  * - Hanya siswa kelas XII yang boleh diluluskan.
- * - Tahun lulus (angkatan) diisi otomatis dari tahun berjalan.
+ * - Angkatan diisi otomatis dari tahun berjalan dikurangi 3.
  * - Profil alumni memakai satu badge gabungan kelas + angkatan.
  * - Foto profil tetap tersimpan dan tidak ada notifikasi email/web push.
  */
@@ -36,7 +36,7 @@ class Update9SiswaTest extends TestCase
         ]);
     }
 
-    public function test_siswa_kelas_xii_diluluskan_dan_angkatan_diisi_tahun_sekarang(): void
+    public function test_siswa_kelas_xii_diluluskan_dan_angkatan_diisi_tahun_sekarang_dikurangi_tiga(): void
     {
         $admin = $this->user(1, ['jurusan' => 'PPLG']);
         $siswa = $this->user(2, [
@@ -54,7 +54,7 @@ class Update9SiswaTest extends TestCase
         $this->assertDatabaseHas('projects', ['id' => $project->id, 'user_id' => $siswa->id]);
 
         $alumni = User::withTrashed()->find($siswa->id);
-        $this->assertSame(now()->year, (int) $alumni->angkatan);
+        $this->assertSame(now()->year - 3, (int) $alumni->angkatan);
     }
 
     public function test_profil_alumni_menampilkan_satu_badge_kelas_dan_angkatan(): void
@@ -71,10 +71,10 @@ class Update9SiswaTest extends TestCase
         $response = $this->get('/u/' . $siswa->id)->assertOk();
 
         $response->assertSee('Siswa ini sudah lulus');
-        $response->assertSee('Alumni Kelas XII PPLG 2 Angkatan ' . now()->year);
+        $response->assertSee('Alumni Kelas XII PPLG 2 Angkatan ' . (now()->year - 3));
 
         // Kelas dan angkatan digabung menjadi satu badge, bukan dua badge terpisah.
-        $this->assertSame(1, substr_count($response->getContent(), 'Angkatan ' . now()->year));
+        $this->assertSame(1, substr_count($response->getContent(), 'Angkatan ' . (now()->year - 3)));
     }
 
     public function test_siswa_kelas_xi_tidak_bisa_diluluskan(): void
