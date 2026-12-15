@@ -37,9 +37,7 @@ document.addEventListener("DOMContentLoaded", function () {
             version: "v1.2",
             date: "15 Desember 2026",
             features: [
-                "Menambahkan penghapusan komentar yang melanggar aturan oleh admin dan superadmin pada halaman karya.",
-                "Memastikan komentar yang dihapus tidak lagi terlihat oleh pengguna lain beserta balasannya.",
-                "Merapikan penulisan angkatan alumni dan tampilan riwayat pembaruan pada halaman Tentang.",
+                "Menjaga diskusi di halaman karya tetap nyaman dan saling menghormati.",
             ],
             bugs: [
                 "Mencegah komentar yang sudah dihapus tetap muncul setelah halaman dimuat ulang.",
