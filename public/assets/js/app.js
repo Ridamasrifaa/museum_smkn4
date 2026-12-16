@@ -44,6 +44,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Menyelaraskan jumlah komentar dengan komentar dan balasan yang benar-benar terhapus.",
                 "Memperbaiki urutan data versi pada modal riwayat pembaruan.",
                 "Memperbaiki bug pada tombol edit yang tidak bisa mengganti jurusan dan bug fix untuk kesalahan inputan.",
+                "Memperbaiki kode undangan.",
+                "Mengganti icon superadmin.",
             ],
         },
         {

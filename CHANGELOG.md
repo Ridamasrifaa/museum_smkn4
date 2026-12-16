@@ -8,6 +8,7 @@
 - update: semua admin dapat melihat daftar kode undangan seluruh jurusan, tetapi hanya jurusan yang bersangkutan yang bisa mengubahnya.
 - update: placeholder kode unik menyesuaikan jurusan admin, dan jurusan admin jurusan diisi otomatis sebagai input biasa.
 - update: mengganti icon tab mobile Manajemen Admin di superadmin dengan icon account management dari Flaticon.
+- fix: memperbaiki changelog urutan.
 - fix: menyesuaikan icon Manajemen Admin menjadi hitam putih agar konsisten dengan icon tab lainnya.
 
 ## 1.2.0 15 Desember 2026:
