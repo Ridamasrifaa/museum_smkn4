@@ -1,9 +1,19 @@
 # CHANGELOG
 
+## 1.2.1 16 Desember 2026:
+
+- fix: memperbaiki pilihan jurusan pada form kode undangan agar tidak bisa salah pilih jurusan.
+- update: mengganti input jurusan menjadi pilihan yang jelas dengan opsi yang sama seperti form kirim karya.
+- update: memastikan jurusan kode undangan tetap sesuai untuk admin jurusan.
+- update: semua admin dapat melihat daftar kode undangan seluruh jurusan, tetapi hanya jurusan yang bersangkutan yang bisa mengubahnya.
+- update: placeholder kode unik menyesuaikan jurusan admin, dan jurusan admin jurusan diisi otomatis sebagai input biasa.
+- update: mengganti icon tab mobile Manajemen Admin di superadmin dengan icon account management dari Flaticon.
+- fix: menyesuaikan icon Manajemen Admin menjadi hitam putih agar konsisten dengan icon tab lainnya.
+
 ## 1.2.0 15 Desember 2026:
 
-- feat: menambahkan fitur hapus kepada siswa yang komen tidak sopan .
-- update: update admin dan superadmin bisa menghapus komen siswa tidak sopan.
+- feat: menambahkan fitur hapus kepada siswa yang komen tidak sopan.
+- update: admin dan superadmin bisa menghapus komentar siswa yang tidak sopan.
 - fix: menyesuaikan changelog.
 
 ## 1.1 15 Desember 2026:

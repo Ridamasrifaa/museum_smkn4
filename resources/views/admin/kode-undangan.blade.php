@@ -76,26 +76,30 @@
                                 {{ $code->expires_at ? \Carbon\Carbon::parse($code->expires_at)->format('d M Y') : '-' }}
                             </td>
                             <td class="px-6 py-4 text-sm text-center whitespace-nowrap">
-                                <button type="button"
-                                    onclick="openModal('edit', this)"
-                                    data-id="{{ $code->id }}"
-                                    data-code="{{ $code->code }}"
-                                    data-kelas="{{ $code->kelas }}"
-                                    data-jurusan="{{ $code->jurusan }}"
-                                    data-description="{{ $code->description }}"
-                                    data-max-uses="{{ $code->max_uses }}"
-                                    data-used-count="{{ $code->used_count }}"
-                                    data-expires-at="{{ $code->expires_at ? \Carbon\Carbon::parse($code->expires_at)->format('Y-m-d') : '' }}"
-                                    data-is-active="{{ $code->is_active ? '1' : '0' }}"
-                                    data-update-url="{{ route('admin.kode-undangan.update', $code) }}"
-                                    class="px-3 py-1.5 bg-sky-400 text-black border-2 border-black rounded-lg font-black text-xs shadow-[2px_2px_0px_#000] inline-block mr-2 hover:translate-y-[-1px] cursor-pointer">
-                                    Edit
-                                </button>
-                                <form action="{{ route('admin.kode-undangan.destroy', $code) }}" method="POST" class="inline" onsubmit="return confirm('Yakin ingin menghapus kode ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="px-3 py-1.5 bg-red-400 text-black border-2 border-black rounded-lg font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer hover:translate-y-[-1px]">Hapus</button>
-                                </form>
+                                @if(auth()->user()->isSuperAdmin() || auth()->user()->jurusan === $code->jurusan)
+                                    <button type="button"
+                                        onclick="openModal('edit', this)"
+                                        data-id="{{ $code->id }}"
+                                        data-code="{{ $code->code }}"
+                                        data-kelas="{{ $code->kelas }}"
+                                        data-jurusan="{{ $code->jurusan }}"
+                                        data-description="{{ $code->description }}"
+                                        data-max-uses="{{ $code->max_uses }}"
+                                        data-used-count="{{ $code->used_count }}"
+                                        data-expires-at="{{ $code->expires_at ? \Carbon\Carbon::parse($code->expires_at)->format('Y-m-d') : '' }}"
+                                        data-is-active="{{ $code->is_active ? '1' : '0' }}"
+                                        data-update-url="{{ route('admin.kode-undangan.update', $code) }}"
+                                        class="px-3 py-1.5 bg-sky-400 text-black border-2 border-black rounded-lg font-black text-xs shadow-[2px_2px_0px_#000] inline-block mr-2 hover:translate-y-[-1px] cursor-pointer">
+                                        Edit
+                                    </button>
+                                    <form action="{{ route('admin.kode-undangan.destroy', $code) }}" method="POST" class="inline" onsubmit="return confirm('Yakin ingin menghapus kode ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-3 py-1.5 bg-red-400 text-black border-2 border-black rounded-lg font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer hover:translate-y-[-1px]">Hapus</button>
+                                    </form>
+                                @else
+                                    <span class="text-[11px] font-bold text-gray-500">Hanya jurusan {{ $code->jurusan }}</span>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -133,26 +137,30 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
-                        <button type="button"
-                            onclick="openModal('edit', this)"
-                            data-id="{{ $code->id }}"
-                            data-code="{{ $code->code }}"
-                            data-kelas="{{ $code->kelas }}"
-                            data-jurusan="{{ $code->jurusan }}"
-                            data-description="{{ $code->description }}"
-                            data-max-uses="{{ $code->max_uses }}"
-                            data-used-count="{{ $code->used_count }}"
-                            data-expires-at="{{ $code->expires_at ? \Carbon\Carbon::parse($code->expires_at)->format('Y-m-d') : '' }}"
-                            data-is-active="{{ $code->is_active ? '1' : '0' }}"
-                            data-update-url="{{ route('admin.kode-undangan.update', $code) }}"
-                            class="px-3 py-1 bg-sky-400 text-black border-2 border-black rounded-lg font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer">
-                            Edit
-                        </button>
-                        <form action="{{ route('admin.kode-undangan.destroy', $code) }}" method="POST" class="inline" onsubmit="return confirm('Yakin ingin menghapus kode ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="px-3 py-1 bg-red-400 text-black border-2 border-black rounded-lg font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer">Hapus</button>
-                        </form>
+                        @if(auth()->user()->isSuperAdmin() || auth()->user()->jurusan === $code->jurusan)
+                            <button type="button"
+                                onclick="openModal('edit', this)"
+                                data-id="{{ $code->id }}"
+                                data-code="{{ $code->code }}"
+                                data-kelas="{{ $code->kelas }}"
+                                data-jurusan="{{ $code->jurusan }}"
+                                data-description="{{ $code->description }}"
+                                data-max-uses="{{ $code->max_uses }}"
+                                data-used-count="{{ $code->used_count }}"
+                                data-expires-at="{{ $code->expires_at ? \Carbon\Carbon::parse($code->expires_at)->format('Y-m-d') : '' }}"
+                                data-is-active="{{ $code->is_active ? '1' : '0' }}"
+                                data-update-url="{{ route('admin.kode-undangan.update', $code) }}"
+                                class="px-3 py-1 bg-sky-400 text-black border-2 border-black rounded-lg font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer">
+                                Edit
+                            </button>
+                            <form action="{{ route('admin.kode-undangan.destroy', $code) }}" method="POST" class="inline" onsubmit="return confirm('Yakin ingin menghapus kode ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-3 py-1 bg-red-400 text-black border-2 border-black rounded-lg font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer">Hapus</button>
+                            </form>
+                        @else
+                            <span class="text-[11px] font-bold text-gray-500">Hanya jurusan {{ $code->jurusan }} yang bisa mengubah</span>
+                        @endif
                     </div>
                 </div>
             @empty
@@ -175,17 +183,34 @@
 
                 <div>
                     <label class="block text-sm font-black text-gray-900 mb-1">Kode Unik <span class="text-red-500">*</span></label>
-                    <input type="text" name="code" id="input_code" required placeholder="Contoh: XII-PPLG-2-2026" class="w-full px-4 py-2 rounded-xl input-neubrutal text-sm text-gray-900">
+                    @php
+                        $jurusanOptions = ['PPLG', 'TKJ', 'DKV', 'TOI', 'TSM'];
+                        $defaultJurusan = auth()->user()->isSuperAdmin() ? '' : (auth()->user()->jurusan ?? '');
+                        $placeholderJurusan = $defaultJurusan ?: 'PPLG';
+                    @endphp
+                    <input type="text" name="code" id="input_code" required placeholder="Contoh: XII-{{ $placeholderJurusan }}-2-2026" class="w-full px-4 py-2 rounded-xl input-neubrutal text-sm text-gray-900">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-sm font-black text-gray-900 mb-1">Kelas <span class="text-red-500">*</span></label>
-                        <input type="text" name="kelas" id="input_kelas" required placeholder="XII PPLG 2" class="w-full px-4 py-2 rounded-xl input-neubrutal text-sm text-gray-900">
+                        <input type="text" name="kelas" id="input_kelas" required placeholder="XII {{ $placeholderJurusan }} 2" class="w-full px-4 py-2 rounded-xl input-neubrutal text-sm text-gray-900">
                     </div>
                     <div>
                         <label class="block text-sm font-black text-gray-900 mb-1">Jurusan <span class="text-red-500">*</span></label>
-                        <input type="text" name="jurusan" id="input_jurusan" required placeholder="PPLG" class="w-full px-4 py-2 rounded-xl input-neubrutal text-sm text-gray-900">
+                        @if(auth()->user()->isSuperAdmin())
+                            <select name="jurusan" id="input_jurusan" required class="w-full px-4 py-2 rounded-xl input-neubrutal text-sm text-gray-900 bg-white">
+                                <option value="" disabled {{ $defaultJurusan === '' ? 'selected' : '' }}>Pilih jurusan</option>
+                                @foreach ($jurusanOptions as $jurusanOption)
+                                    <option value="{{ $jurusanOption }}" {{ $defaultJurusan === $jurusanOption ? 'selected' : '' }}>
+                                        {{ $jurusanOption === 'TKJ' ? 'TJKT' : $jurusanOption }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        @else
+                            <input type="text" name="jurusan" id="input_jurusan" value="{{ $defaultJurusan }}" readonly class="w-full px-4 py-2 rounded-xl input-neubrutal text-sm text-gray-900 bg-gray-100">
+                            <p class="text-[11px] font-bold text-gray-600 mt-1">Jurusan mengikuti akun admin Anda.</p>
+                        @endif
                     </div>
                 </div>
 
@@ -236,6 +261,8 @@
         const methodContainer = document.getElementById('methodContainer');
         const usedCountText = document.getElementById('usedCountText');
         const storeUrl = "{{ route('admin.kode-undangan.store') }}";
+        const defaultJurusan = @json(auth()->user()->isSuperAdmin() ? '' : (auth()->user()->jurusan ?? ''));
+        const isSuperAdmin = @json(auth()->user()->isSuperAdmin());
 
         function openModal(mode, el = null) {
             modal.classList.remove('hidden');
@@ -250,6 +277,7 @@
                 form.reset();
                 document.getElementById('input_max_uses').value = 36;
                 document.getElementById('input_is_active').checked = true;
+                document.getElementById('input_jurusan').value = defaultJurusan;
                 usedCountText.classList.add('hidden');
             } else if (mode === 'edit' && el) {
                 const d = el.dataset;
@@ -264,7 +292,7 @@
 
                 document.getElementById('input_code').value = d.code || '';
                 document.getElementById('input_kelas').value = d.kelas || '';
-                document.getElementById('input_jurusan').value = d.jurusan || '';
+                document.getElementById('input_jurusan').value = d.jurusan || (isSuperAdmin ? '' : defaultJurusan);
                 document.getElementById('input_description').value = d.description || '';
                 document.getElementById('input_max_uses').value = d.maxUses || 1;
                 document.getElementById('input_expires_at').value = d.expiresAt || '';

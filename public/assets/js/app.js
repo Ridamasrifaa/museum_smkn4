@@ -43,6 +43,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Mencegah komentar yang sudah dihapus tetap muncul setelah halaman dimuat ulang.",
                 "Menyelaraskan jumlah komentar dengan komentar dan balasan yang benar-benar terhapus.",
                 "Memperbaiki urutan data versi pada modal riwayat pembaruan.",
+                "Memperbaiki bug pada tombol edit yang tidak bisa mengganti jurusan dan bug fix untuk kesalahan inputan.",
             ],
         },
         {

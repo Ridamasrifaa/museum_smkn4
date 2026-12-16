@@ -19,7 +19,7 @@
         // 'tabIcon' = nama icon heroicons untuk bottom tab bar (partials/bottom-tabbar)
         $saNav = [
             ['label' => 'Dashboard',         'url' => url('/superadmin/dashboard'),        'active' => Request::is('superadmin/dashboard*'),        'tabIcon' => 'home'],
-            ['label' => 'Manajemen Admin',   'url' => url('/superadmin/manajemen-admin'),  'active' => Request::is('superadmin/manajemen-admin*'),  'tabIcon' => 'cog'],
+            ['label' => 'Manajemen Admin',   'url' => url('/superadmin/manajemen-admin'),  'active' => Request::is('superadmin/manajemen-admin*'),  'tabIcon' => 'account-management'],
             ['label' => 'Karya',             'url' => url('/admin/karya'),                 'active' => Request::is('admin/karya*'),                 'tabIcon' => 'photo'],
             ['label' => 'Siswa',             'url' => url('/admin/siswa'),                 'active' => Request::is('admin/siswa*'),                 'tabIcon' => 'users'],
             ['label' => 'Kategori',          'url' => url('/admin/kategori'),              'active' => Request::is('admin/kategori*'),              'tabIcon' => 'tag'],

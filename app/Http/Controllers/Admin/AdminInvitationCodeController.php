@@ -16,9 +16,9 @@ class AdminInvitationCodeController extends Controller
 
     public function index()
     {
-        // Admin Jurusan hanya melihat kode undangan jurusannya.
-        // Super Admin melihat semua.
-        $codes = $this->scopeJurusan(InvitationCode::query())
+        // Semua admin dapat melihat seluruh kode undangan agar tidak bentrok.
+        // Tindakan edit/hapus tetap dibatasi per jurusan masing-masing.
+        $codes = InvitationCode::query()
             ->latest()
             ->get();
 
@@ -35,7 +35,7 @@ class AdminInvitationCodeController extends Controller
         $validated = $request->validate([
             'code'        => 'required|string|max:255|unique:invitation_codes,code',
             'kelas'       => 'required|string|max:255',
-            'jurusan'     => 'required|string|max:255',
+            'jurusan'     => 'required|in:PPLG,TKJ,DKV,TOI,TSM',
             'description' => 'nullable|string|max:255',
             'max_uses'    => 'required|integer|min:1',
             'is_active'   => 'nullable|boolean',
@@ -82,7 +82,7 @@ class AdminInvitationCodeController extends Controller
                 Rule::unique('invitation_codes', 'code')->ignore($kodeUndangan->id)
             ],
             'kelas'       => 'required|string|max:255',
-            'jurusan'     => 'required|string|max:255',
+            'jurusan'     => 'required|in:PPLG,TKJ,DKV,TOI,TSM',
             'description' => 'nullable|string|max:255',
             'max_uses'    => 'required|integer|min:1',
             'is_active'   => 'nullable|boolean',

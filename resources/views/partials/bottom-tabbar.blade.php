@@ -20,7 +20,8 @@
         dengan animasi ke tab yang dipilih, memakai warna tema layout.
       - Tab non-aktif: teks abu + warna hover bulat (rounded).
 
-    Icon: heroicons v2 outline 24 (set icon yang sama sudah dipakai di project).
+    Icon: heroicons v2 outline 24 (set icon yang sama sudah dipakai di project), plus icon
+    gambar khusus untuk menu tertentu (mis. akun manajemen dari Flaticon).
 --}}@php
     // Peta icon bawaan (heroicons v2 outline 24) => path SVG
     $tabIcons = [
@@ -39,9 +40,24 @@
         'logout'  => 'M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9',
     ];
 
+    // Icon khusus dari Flaticon (bukan heroicons) untuk tab tertentu.
+    // Account management icons created by Dewi Sari - Flaticon:
+    // https://www.flaticon.com/free-icons/account-management
+    $tabIconImages = [
+        'account-management' => asset('assets/img/icons/account-management.png'),
+    ];
+
     // Render <svg> lengkap dari nama icon (baca 'tabIcon' — 'icon' di layout dipakai utk sidebar)
-    $renderTabIcon = function (array $m, string $class = 'w-5 h-5 shrink-0') use ($tabIcons): string {
+    $renderTabIcon = function (array $m, string $class = 'w-5 h-5 shrink-0') use ($tabIcons, $tabIconImages): string {
         $name = $m['tabIcon'] ?? 'dots';
+
+        if (isset($tabIconImages[$name])) {
+            // Icon gambar disimpan hitam putih: putih saat tab aktif supaya konsisten dengan icon SVG currentColor.
+            $imageClass = $class . ' object-contain' . (!empty($m['active']) ? ' invert' : '');
+
+            return '<img src="' . e($tabIconImages[$name]) . '" alt="" class="' . $imageClass . '" aria-hidden="true">';
+        }
+
         $path = $tabIcons[$name] ?? $tabIcons['dots'];
 
         return '<svg class="' . $class . '" fill="none" stroke="currentColor" stroke-width="1.5" '

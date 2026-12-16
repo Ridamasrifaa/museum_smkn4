@@ -172,16 +172,19 @@ class SecurityHardeningTest extends TestCase
             ->assertSessionHasErrors('email');
     }
 
-    public function test_admin_jurusan_hanya_melihat_kode_undangan_jurusannya(): void
+    public function test_admin_jurusan_bisa_melihat_semua_kode_undangan_tapi_hanya_bisa_kelola_jurusannya(): void
     {
-        $this->invitation('PPLG-CODE', 'PPLG');
-        $this->invitation('TKJ-CODE', 'TKJ');
+        $pplg = $this->invitation('PPLG-CODE', 'PPLG');
+        $tkj = $this->invitation('TKJ-CODE', 'TKJ');
 
-        $this->actingAs($this->user(1, 'PPLG'))
-            ->get('/admin/kode-undangan')
-            ->assertOk()
+        $response = $this->actingAs($this->user(1, 'PPLG'))
+            ->get('/admin/kode-undangan');
+
+        $response->assertOk()
             ->assertSee('PPLG-CODE')
-            ->assertDontSee('TKJ-CODE');
+            ->assertSee('TKJ-CODE')
+            ->assertSee(route('admin.kode-undangan.update', $pplg), false)
+            ->assertDontSee(route('admin.kode-undangan.update', $tkj), false);
     }
 
     public function test_admin_jurusan_tidak_bisa_mengubah_kode_undangan_jurusan_lain(): void

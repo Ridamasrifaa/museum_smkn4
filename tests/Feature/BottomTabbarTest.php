@@ -136,12 +136,12 @@ class BottomTabbarTest extends TestCase
         $this->assertMatchesRegularExpression('/placePill\s*\(/', $html, 'JS harus menggeser pill ke tab aktif.');
         $this->assertStringContainsString('id="tabbarTrack"', $html, 'Wadah tab (track) harus ada.');
 
-        // Ambil tiap elemen tab (<a>/<button> yang punya data-tab-item) lalu pastikan: ada <svg> DAN text label di bawahnya
+        // Ambil tiap elemen tab (<a>/<button> yang punya data-tab-item) lalu pastikan: ada icon (<svg>/<img>) DAN text label di bawahnya
         preg_match_all('/<(?:a|button)[^>]*data-tab-item[^>]*>.*?<\/(?:a|button)>/s', $html, $matches);
         $this->assertGreaterThanOrEqual(5, count($matches[0]), 'Minimal 5 tab (4 tab + Lainnya).');
 
         foreach ($matches[0] as $i => $tab) {
-            $this->assertStringContainsString('<svg', $tab, "Tab ke-" . ($i + 1) . " harus punya icon.");
+            $this->assertMatchesRegularExpression('/<svg|<img/', $tab, "Tab ke-" . ($i + 1) . " harus punya icon.");
             $this->assertMatchesRegularExpression('/<span[^>]*>\s*\S+[^<]*<\/span>/', $tab,
                 "Tab ke-" . ($i + 1) . " harus punya text label di bawah icon.");
         }
@@ -193,6 +193,32 @@ class BottomTabbarTest extends TestCase
         $response->assertSee('Dashboard');
         $response->assertSee('Manajemen Admin');
         $response->assertSee('Karya');
+
+        // Tab Manajemen Admin memakai icon Flaticon (bukan heroicon cog)
+        $this->assertMatchesRegularExpression(
+            '/<a[^>]*href="[^"]*superadmin\/manajemen-admin[^"]*"[^>]*>.*?<img[^>]*account-management\.png.*?Manajemen Admin/s',
+            $html,
+            'Tab mobile Manajemen Admin harus memakai icon account-management dari Flaticon.'
+        );
+    }
+
+    public function test_icon_manajemen_admin_superadmin_mengikuti_warna_tab_aktif(): void
+    {
+        $user = User::factory()->create(['role' => 0]);
+
+        $response = $this->actingAs($user)->get('/superadmin/manajemen-admin');
+
+        $response->assertOk();
+        $html = $response->getContent();
+
+        preg_match('/<a[^>]*href="[^"]*superadmin\/manajemen-admin[^"]*"[^>]*data-active[^>]*>(.*?)<\/a>/s', $html, $tab);
+        $this->assertNotEmpty($tab[1] ?? null, 'Tab Manajemen Admin harus aktif di halamannya sendiri.');
+        $this->assertStringContainsString('account-management.png', $tab[1]);
+        $this->assertMatchesRegularExpression(
+            '/<img[^>]*class="[^"]*\binvert\b[^"]*"/',
+            $tab[1],
+            'Icon gambar aktif harus dibalik warnanya supaya putih seperti icon tab lainnya.'
+        );
     }
 
     public function test_sliding_pill_menandai_tab_aktif_di_ketiga_halaman(): void
